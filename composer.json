@@ -1,0 +1,16 @@
+{
+    "name": "kondo/relevet",
+    "autoload": {
+        "psr-4": {
+            "Kondo\\Relevet\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "sewoda"
+        }
+    ],
+    "require": {
+        "setasign/fpdf": "^1.8"
+    }
+}

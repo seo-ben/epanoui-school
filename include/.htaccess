@@ -1,0 +1,26 @@
+ErrorDocument 401 https://.www.volonteuniversity.com/401.php
+ErrorDocument 402 https://.www.volonteuniversity.com/402.php
+ErrorDocument 403 https://.www.volonteuniversity.com/403.php
+ErrorDocument 404 https://.www.volonteuniversity.com/404.php
+
+RewriteEngine On
+
+# Pour masquer les fichiers .php uniquement
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^([^/]+)/?$ $1.php [L]
+
+# Pour masquer les fichiers .html uniquement
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([^/]+)/?$ $1.html [L]
+
+# Pour masquer les fichiers .css uniquement
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.css -f
+RewriteRule ^([^/]+)/?$ $1.css [L]
+
+# Pour masquer les fichiers .js uniquement
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.js -f
+RewriteRule ^([^/]+)/?$ $1.js [L]

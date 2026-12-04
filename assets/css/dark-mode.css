@@ -1,0 +1,71 @@
+body.dark-mode {
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+}
+
+body.dark-mode .card {
+    background-color: #2d2d2d;
+    color: #e0e0e0;
+}
+
+body.dark-mode .card-header, 
+body.dark-mode .card-footer {
+    background-color: #333333;
+    border-color: #444444;
+}
+
+body.dark-mode .table {
+    color: #e0e0e0;
+}
+
+body.dark-mode .table thead th {
+    background-color: #333333;
+    color: #ffffff;
+}
+
+body.dark-mode .nav-header,
+body.dark-mode .dlabnav,
+body.dark-mode .header {
+    background-color: #222222;
+}
+
+body.dark-mode .metismenu a {
+    color: #bbbbbb;
+}
+
+body.dark-mode .metismenu a:hover,
+body.dark-mode .metismenu li.mm-active > a {
+    background-color: #333333;
+    color: #ffffff;
+}
+
+body.dark-mode .form-control {
+    background-color: #333333;
+    border-color: #444444;
+    color: #e0e0e0;
+}
+
+body.dark-mode .page-titles {
+    background-color: #2d2d2d;
+}
+
+body.dark-mode .breadcrumb-item.active {
+    color: #ffffff;
+}
+
+body.dark-mode .text-muted {
+    color: #aaaaaa !important;
+}
+
+/* DataTables dark mode */
+body.dark-mode .dataTables_wrapper .dataTables_length, 
+body.dark-mode .dataTables_wrapper .dataTables_filter, 
+body.dark-mode .dataTables_wrapper .dataTables_info, 
+body.dark-mode .dataTables_wrapper .dataTables_processing, 
+body.dark-mode .dataTables_wrapper .dataTables_paginate {
+    color: #e0e0e0;
+}
+
+body.dark-mode .dataTables_wrapper .dataTables_paginate .paginate_button {
+    color: #e0e0e0 !important;
+}
