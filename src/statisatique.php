@@ -16,7 +16,7 @@ $pdf->AddFont('DejaVu','','DejaVuSansCondensed.ttf',true);
 $pdf->SetFont('DejaVu','',12);
 
 // En-tête
-$pdf->Cell(0, 10, utf8_decode('STATISTIQUES DES AJOURNÉS BEPC 2023'), 0, 1, 'C');
+$pdf->Cell(0, 10, ep_latin1('STATISTIQUES DES AJOURNÉS BEPC 2023'), 0, 1, 'C');
 
 $pdf->SetX(7);
 // Configuration des colonnes

@@ -38,7 +38,7 @@ class PDF extends FPDF {
         $this->Cell(0, 10, 'STATISTIQUES DETAILLEES', 0, 1, 'C');
         
         $this->SetFont('Arial', '', 10);
-        $this->Cell(0, 10, utf8_decode(sprintf("CLASSE: %s     TITULAIRE: %s     EFFECTIF: %s", 
+        $this->Cell(0, 10, ep_latin1(sprintf("CLASSE: %s     TITULAIRE: %s     EFFECTIF: %s", 
             $info['classe'], 'Mr '.$info['titulaire'], $info['effectif'])), 0, 1, 'L');
         
         $this->Ln(5);
@@ -141,7 +141,7 @@ class PDF extends FPDF {
         // En-têtes des matières
         foreach ($matieres as $matiere) {
             $nom_matiere = ($matiere['nom'] == "Histoire-Géographie") ? "H-G" : $matiere['nom'];
-            $this->Cell(20, 7, utf8_decode($nom_matiere), 1, 0, 'C');
+            $this->Cell(20, 7, ep_latin1($nom_matiere), 1, 0, 'C');
         }
         $this->Ln();
         
@@ -171,7 +171,7 @@ class PDF extends FPDF {
         
         // Générer chaque ligne avec gestion d'erreurs améliorée
         foreach ($rows as $label => $callback) {
-            $this->Cell(40, 6, utf8_decode($label), 1, 0, 'L');
+            $this->Cell(40, 6, ep_latin1($label), 1, 0, 'L');
             
             foreach ($matieres as $matiere) {
                 try {

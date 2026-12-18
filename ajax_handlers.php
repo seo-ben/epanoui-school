@@ -67,8 +67,8 @@ switch ($action) {
                             step='0.25'
                             style='width: 100px; font-weight: bold;'>
                     </td>
-                    <td class='text-center'><span class='badge light badge-info'>{$moyenne}</span></td>
-                    <td class='text-center'><span class='badge light badge-primary'>{$rang}</span></td>
+                    <td class='text-center'><span class='badge-ep badge-ep-info'>{$moyenne}</span></td>
+                    <td class='text-center'><span class='badge-ep badge-ep-dark'>{$rang}</span></td>
                 </tr>";
         }
         break;

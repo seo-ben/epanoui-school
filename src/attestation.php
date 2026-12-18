@@ -39,14 +39,27 @@ try {
     $stmt->execute([$an['id']]);
 
     $directeur = $stmt->fetch(PDO::FETCH_ASSOC);
+    $eleve_id = isset($_GET['eleve_id']) ? intval($_GET['eleve_id']) : 0;
+    if ($eleve_id > 0) {
+        $query = "SELECT e.id, e.matricule, CONCAT(e.nom, ' ', e.prenom) as nom_complet, e.genre,e.date_naissance,e.lieu_naissance 
+        FROM eleves e 
+        JOIN annees_scolaires a ON e.annee_id = a.id
+        WHERE e.classe_id = ? 
+        AND e.id = ?
+        AND a.statut = 1
+        ORDER BY e.nom, e.prenom";
+        $stmt = $con->prepare($query);
+        $stmt->execute([$classe_id, $eleve_id]);
+    } else {
         $query = "SELECT e.id, e.matricule, CONCAT(e.nom, ' ', e.prenom) as nom_complet, e.genre,e.date_naissance,e.lieu_naissance 
         FROM eleves e 
         JOIN annees_scolaires a ON e.annee_id = a.id
         WHERE e.classe_id = ? 
         AND a.statut = 1
         ORDER BY e.nom, e.prenom";
-    $stmt = $con->prepare($query);
-    $stmt->execute([$classe_id]);
+        $stmt = $con->prepare($query);
+        $stmt->execute([$classe_id]);
+    }
     $eleves = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     if (!$an) {

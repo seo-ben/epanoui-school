@@ -232,7 +232,7 @@ if ($moyenne_trimestre_actuel !== null) {
     
     // Dessiner le cadre avec la moyenne
     $pdf->Cell(0, 10, "Moyenne du " . $nom_periode_actuelle . " : ", 0, 1, 'L');
-    $pdf->Cell(0, 15, utf8_decode($moyenne_en_lettres), 1, 1, 'C');
+    $pdf->Cell(0, 15, ep_latin1($moyenne_en_lettres), 1, 1, 'C');
 }
 
 // Fonction pour convertir les nombres en lettres (si vous ne l'avez pas déjà)

@@ -20,7 +20,7 @@ require 'tFPDF-master/tfpdf.php';
         // Décalage à droite
         $pdf->Cell(60);
         // Titre
-        $pdf->Cell(70, 10, utf8_decode('EPANOUÏ '.$annee['an']), 1, 0, 'C');
+        $pdf->Cell(70, 10, ep_latin1('EPANOUÏ '.$annee['an']), 1, 0, 'C');
         // Saut de ligne
         $pdf->Ln(20);
     
@@ -86,7 +86,7 @@ try {
     
     // Titre du classement
     $pdf->SetFont('Arial', 'B', 12);
-    $pdf->Cell(0, 10, 'Classement de la ' . utf8_decode($classe['nom']).' '.($periode['nom']), 0, 1, 'C');
+    $pdf->Cell(0, 10, 'Classement de la ' . ep_latin1($classe['nom']).' '.($periode['nom']), 0, 1, 'C');
     $pdf->Ln(10);
 
     // En-têtes du tableau
@@ -99,14 +99,14 @@ try {
     $pdf->SetFont('Arial', '', 8);
     foreach($students as $student) {
         $rang = ($student['rang'] == 1) ? $student['rang'].'er' : $student['rang'].'ème';
-        $pdf->Cell(30, 5, utf8_decode($rang), 1, 0, 'L');
-        $pdf->Cell(130, 5, utf8_decode($student['nom'] . ' ' . $student['prenom']), 1, 0, 'L');
-        $pdf->Cell(30, 5, utf8_decode(number_format($student['moyenne_generale'],2)), 1, 1, 'L');
+        $pdf->Cell(30, 5, ep_latin1($rang), 1, 0, 'L');
+        $pdf->Cell(130, 5, ep_latin1($student['nom'] . ' ' . $student['prenom']), 1, 0, 'L');
+        $pdf->Cell(30, 5, ep_latin1(number_format($student['moyenne_generale'],2)), 1, 1, 'L');
 
     }
 
     // Génération du PDF
-    $pdf->Output('I','Classement_'.utf8_decode($classe['nom']).'.pdf', 'D');
+    $pdf->Output('I','Classement_'.ep_latin1($classe['nom']).'.pdf', 'D');
 
 } catch (PDOException $e) {
     die("Erreur : " . $e->getMessage());

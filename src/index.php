@@ -100,7 +100,7 @@ $resultats = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$resultats) {
     $pdf->SetFont('Arial', '', 12);
-    $pdf->Cell(0, 10, utf8_decode("Aucune donnée disponible pour les paramètres donnés."), 0, 1, 'C');
+    $pdf->Cell(0, 10, ep_latin1("Aucune donnée disponible pour les paramètres donnés."), 0, 1, 'C');
     $pdf->Output();
     exit;
 }
@@ -161,14 +161,14 @@ $pdf->SetXY(144, 2);
 $pdf->SetFont('Arial', '', 8);
 $pdf->cell($w, 20, 'REPUBLIQUE TOGOLAISE', 0, 1, '');
 $pdf->SetXY(143.8, 5.8);
-$pdf->cell($w, 20, utf8_decode('TRAVAIL-LIBERTE-PATRIE'), 0, 1, '');
+$pdf->cell($w, 20, ep_latin1('TRAVAIL-LIBERTE-PATRIE'), 0, 1, '');
 
 $pdf->SetDrawColor(0, 0, 0);
 $pdf->RoundedRect(143, 19, 40, 16, 2, 'D');
 $pdf->SetXY(145, 13);
 $pdf->cell($w, 20, 'Classe:', 0, 1, '');
 $pdf->SetXY(155, 13);
-$pdf->cell($w, 20, utf8_decode($resultats['nom_classe']), 0, 1, '');
+$pdf->cell($w, 20, ep_latin1($resultats['nom_classe']), 0, 1, '');
 
 $pdf->SetXY(145, 17);
 $pdf->cell($w, 20, 'Effectif:', 0, 1, '');
@@ -176,7 +176,7 @@ $pdf->SetXY(155, 17);
 $pdf->cell($w, 20, $resultats['effectif_classe'], 0, 1, '');
 
 $pdf->SetXY(145, 21);
-$pdf->cell($w, 20, utf8_decode('Année scolaire:'), 0, 1, '');
+$pdf->cell($w, 20, ep_latin1('Année scolaire:'), 0, 1, '');
 $pdf->SetXY(166, 21);
 $pdf->cell($w, 20, $resultats['annee_scolaire'], 0, 1, '');
 
@@ -204,18 +204,18 @@ if ($allniveau['nom'] == "Semestre 1") {
 }
 $pdf->SetFont('Arial', 'B', 14);
 $pdf->setX(40);
-$pdf->cell($w, 13, utf8_decode('RELEVE DE NOTES DU ' . $periode), 0, 1, '');
+$pdf->cell($w, 13, ep_latin1('RELEVE DE NOTES DU ' . $periode), 0, 1, '');
 
 
 $pdf->SetFont('Arial', 'B', 8);
 $pdf->RoundedRect(10, 53, $width - 20, 12, 2, 'D');
 $pdf->SetXY(15, 47);
-$pdf->cell($w, 20, utf8_decode('Nom et Prénom :'), 0, 1, '');
+$pdf->cell($w, 20, ep_latin1('Nom et Prénom :'), 0, 1, '');
 $pdf->SetXY(50, 47);
-$pdf->cell($w, 20, utf8_decode($resultats['nom_eleve']), 0, 1, '');
+$pdf->cell($w, 20, ep_latin1($resultats['nom_eleve']), 0, 1, '');
 $pdf->SetFont('Arial', '', 8);
 $pdf->SetXY(89, 47);
-$pdf->cell($w, 20, utf8_decode($resultats['prenom']), 0, 1, '');
+$pdf->cell($w, 20, ep_latin1($resultats['prenom']), 0, 1, '');
 if ($resultats['date_naissance'] == null) {
     $day = $resultats['date_naissance'];
 } else {
@@ -223,16 +223,16 @@ if ($resultats['date_naissance'] == null) {
 }
 $pdf->SetFont('Arial', 'B', 8);
 $pdf->SetXY(15, 52);
-$pdf->cell($w, 20, utf8_decode('Date de naissance :'), 0, 1, '');
+$pdf->cell($w, 20, ep_latin1('Date de naissance :'), 0, 1, '');
 $pdf->SetFont('Arial', '', 8);
 $pdf->SetXY(50, 52);
-$pdf->cell($w, 20, utf8_decode($day), 0, 1, '');
+$pdf->cell($w, 20, ep_latin1($day), 0, 1, '');
 $pdf->SetFont('Arial', 'B', 8);
 $pdf->SetXY(120, 52);
-$pdf->cell($w, 20, utf8_decode('Statut:'), 0, 1, '');
+$pdf->cell($w, 20, ep_latin1('Statut:'), 0, 1, '');
 $pdf->SetFont('Arial', '', 8);
 $pdf->SetXY(140, 52);
-$pdf->cell($w, 20, utf8_decode('Nouveau'), 0, 1, '');
+$pdf->cell($w, 20, ep_latin1('Nouveau'), 0, 1, '');
 
 
 
@@ -253,11 +253,11 @@ function drawComplexHeader($pdf, $w_main)
     $currentY = $pdf->GetY();
 
     // Matière (sur 2 lignes de hauteur)
-    $pdf->Cell($w_main[0], 10, utf8_decode('DISCIPLINES'), 1, 0, 'C', true);
+    $pdf->Cell($w_main[0], 10, ep_latin1('DISCIPLINES'), 1, 0, 'C', true);
 
     // Bloc Interro (Titre en haut, 1,2,3 en bas)
     $pdf->SetXY($currentX + $w_main[0], $currentY);
-    $pdf->Cell($w_main[1] + $w_main[2] + $w_main[3], 5, utf8_decode('Interro'), 1, 0, 'C', true);
+    $pdf->Cell($w_main[1] + $w_main[2] + $w_main[3], 5, ep_latin1('Interro'), 1, 0, 'C', true);
     $pdf->SetXY($currentX + $w_main[0], $currentY + 5);
     $pdf->Cell($w_main[1], 5, '1', 1, 0, 'C', true);
     $pdf->Cell($w_main[2], 5, '2', 1, 0, 'C', true);
@@ -283,7 +283,7 @@ drawComplexHeader($pdf, $w_main);
 $currentY = $pdf->GetY();
 $pdf->RoundedRect(10, $currentY, $width - 20, 7, 2, 'D');
 $pdf->SetFont('Arial', 'B', 14);
-$pdf->Cell($width - 20, 7, utf8_decode('MATIERES SCIENTIFIQUES'), 0, 1, 'C');
+$pdf->Cell($width - 20, 7, ep_latin1('MATIERES SCIENTIFIQUES'), 0, 1, 'C');
 
 
 $pdf->SetFillColor(220, 220, 220);
@@ -388,9 +388,9 @@ $total_note_def = 0;
 foreach ($data as $row) {
     foreach ($row as $colIndex => $cellValue) {
         if ($colIndex === 0) {
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($cellValue), 1, 0, 'L');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($cellValue), 1, 0, 'L');
         } else {
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($cellValue), 1, 0, 'C');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($cellValue), 1, 0, 'C');
         }
 
         if ($colIndex == 8) {
@@ -444,7 +444,7 @@ $pdf->Ln(5);
 $currentY = $pdf->GetY();
 $pdf->RoundedRect(10, $currentY, $width - 20, 7, 2, 'D');
 $pdf->SetFont('Arial', 'B', 14);
-$pdf->Cell($width - 20, 7, utf8_decode('MATIERES LITTERAIRES'), 0, 1, 'C');
+$pdf->Cell($width - 20, 7, ep_latin1('MATIERES LITTERAIRES'), 0, 1, 'C');
 
 
 
@@ -458,9 +458,9 @@ foreach ($data_li as $row) {
             $parts = explode('(', $cellValue);
             $matiere = $parts[0];
             $enseignant = isset($parts[1]) ? '(' . $parts[1] : '';
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($matiere), 1, 0, 'L');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($matiere), 1, 0, 'L');
         } else {
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($cellValue), 1, 0, 'C');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($cellValue), 1, 0, 'C');
         }
 
         if ($colIndex == 4) {
@@ -510,13 +510,13 @@ $pdf->Cell($w_main[8], 5, sprintf('%.0f', $total_coef_li), 1, 0, 'C');
 $pdf->Cell($w_main[9], 5, sprintf('%.2f', $total_moy_coef_li), 1, 0, 'C');
 
 // Combinaison des colonnes Appréciation, Prof et Sign
-$pdf->Cell($w_main[10] + $w_main[11] + $w_main[12], 5, utf8_decode('Moy. Littéraires: ') . sprintf('%.2f', $moyenne_generale_li), 1, 0, 'C');
+$pdf->Cell($w_main[10] + $w_main[11] + $w_main[12], 5, ep_latin1('Moy. Littéraires: ') . sprintf('%.2f', $moyenne_generale_li), 1, 0, 'C');
 
 $pdf->Ln(5);
 $currentY = $pdf->GetY();
 $pdf->RoundedRect(10, $currentY, $width - 20, 7, 2, 'D');
 $pdf->SetFont('Arial', 'B', 14);
-$pdf->Cell($width - 20, 7, utf8_decode('MATIERES FACULTATIVES'), 0, 1, 'C');
+$pdf->Cell($width - 20, 7, ep_latin1('MATIERES FACULTATIVES'), 0, 1, 'C');
 
 
 
@@ -528,9 +528,9 @@ foreach ($data_f as $row) {
             $parts = explode('(', $cellValue);
             $matiere = $parts[0];
             $enseignant = isset($parts[1]) ? '(' . $parts[1] : '';
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($matiere), 1, 0, 'L');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($matiere), 1, 0, 'L');
         } else {
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($cellValue), 1, 0, 'C');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($cellValue), 1, 0, 'C');
         }
 
         if ($colIndex == 4) {
@@ -577,7 +577,7 @@ $pdf->Cell($w_main[8], 5, sprintf('%.0f', $total_feps), 1, 0, 'C');
 $pdf->Cell($w_main[9], 5, sprintf('%.2f', $total_moy_coef_f), 1, 0, 'C');
 
 // Combinaison des colonnes Appréciation, Prof et Sign
-$pdf->Cell($w_main[10] + $w_main[11] + $w_main[12], 5, utf8_decode('Moy. Facultatives: ') . sprintf('%.2f', $moyenne_generale_f), 1, 0, 'C');
+$pdf->Cell($w_main[10] + $w_main[11] + $w_main[12], 5, ep_latin1('Moy. Facultatives: ') . sprintf('%.2f', $moyenne_generale_f), 1, 0, 'C');
 
 $pdf->Ln();
 
@@ -679,7 +679,7 @@ try {
             "Trimestre " . $trimestre_num, // Remplace "Trimestre" par "Trimestre"
             number_format($bulletin['moyenne_generale'], 2),
             $bulletin['rang'] == 1 ? '1er' : $bulletin['rang'] . 'eme',
-            utf8_decode($bulletin['mention']), // Affichage de la mention
+            ep_latin1($bulletin['mention']), // Affichage de la mention
             number_format($bulletin['moy_min'], 2),
             number_format($bulletin['moy_max'], 2),
             number_format($bulletin['moyenne_classe'], 2)
@@ -720,7 +720,7 @@ try {
     $pdf->SetFont('Arial', 'B', 8);
     $pdf->SetXY(10, 195);
     foreach ($header_additional as $colIndex => $colTitle) {
-        $pdf->Cell($w_additional[$colIndex], 7, utf8_decode($colTitle), 1, 0, 'C', true);
+        $pdf->Cell($w_additional[$colIndex], 7, ep_latin1($colTitle), 1, 0, 'C', true);
     }
     $pdf->Ln();
 
@@ -728,7 +728,7 @@ try {
     $pdf->SetFont('Arial', '', 8);
     foreach ($data_additional as $row) {
         foreach ($row as $colIndex => $cellValue) {
-            $pdf->Cell($w_additional[$colIndex], 6, utf8_decode($cellValue), 1, 0, 'C');
+            $pdf->Cell($w_additional[$colIndex], 6, ep_latin1($cellValue), 1, 0, 'C');
         }
         $pdf->Ln();
     }
@@ -756,10 +756,10 @@ try {
     // Afficher la mention
     // $pdf->SetFont('Arial', '', 13);
     // $pdf->SetXY(80, 267);
-    // $pdf->cell(0, 0, 'Travail ' . utf8_decode($mention_to_use), 0, 0);
+    // $pdf->cell(0, 0, 'Travail ' . ep_latin1($mention_to_use), 0, 0);
     // $pdf->SetFont('Arial', '', 10);
     // $pdf->SetXY(90, 273);
-    // $pdf->cell(5, 0, utf8_decode($resultats['prenom']), 0, 0, 'C');
+    // $pdf->cell(5, 0, ep_latin1($resultats['prenom']), 0, 0, 'C');
 
     // $pdf->SetXY(87, 280);
 
@@ -769,10 +769,10 @@ try {
     //     $pdf->cell(0, -4, 'Tu peux faire mieux', 0, 0);
     // } elseif (strcasecmp($mention_to_use, "Insuffisant") == 0) {
     //     $pdf->SetFont('Arial', '', 10);
-    //     $pdf->cell(0, -4, utf8_decode('Redouble d\'effort'), 0, 0);
+    //     $pdf->cell(0, -4, ep_latin1('Redouble d\'effort'), 0, 0);
     // } elseif (strcasecmp($mention_to_use, "Assez Bien") == 0) {
     //     $pdf->SetFont('Arial', '', 10);
-    //     $pdf->cell(0, -4, utf8_decode('Bon Travail'), 0, 0);
+    //     $pdf->cell(0, -4, ep_latin1('Bon Travail'), 0, 0);
     // } elseif (strcasecmp($mention_to_use, "Bien") == 0 || strcasecmp($mention_to_use, "Tres Bien") == 0 || strcasecmp($mention_to_use, "Excellent") == 0) {
     //     $pdf->SetFont('Arial', '', 10);
     //     $pdf->cell(0, -4, 'Excellent Travail', 0, 0);
@@ -889,7 +889,7 @@ if ($periode_nom == "Trimestre 3") {
     if ($moyenne && isset($moyenne['moyenne_generale'])) {
         $pdf->SetXY(73, 249.5);
         $pdf->SetFont('Arial', '', 10);
-        $pdf->Cell(($largeur_page / 4) - 5, 8, ucfirst(utf8_decode(nombreEnLettres(number_format($moyennes_annuelles['moyenne_annuelle'], 2)))), 0, 0);
+        $pdf->Cell(($largeur_page / 4) - 5, 8, ucfirst(ep_latin1(nombreEnLettres(number_format($moyennes_annuelles['moyenne_annuelle'], 2)))), 0, 0);
     } else {
         // Gérer le cas où il n'y a pas de moyenne
         $pdf->SetXY(73, 249.5);
@@ -901,7 +901,7 @@ if ($periode_nom == "Trimestre 3") {
     if ($moyenne && isset($moyenne['moyenne_generale'])) {
         $pdf->SetXY(73, 249.5);
         $pdf->SetFont('Arial', '', 10);
-        $pdf->Cell(($largeur_page / 4) - 5, 8, ucfirst(utf8_decode(nombreEnLettres(number_format($moyenne['moyenne_generale'], 2)))), 0, 0);
+        $pdf->Cell(($largeur_page / 4) - 5, 8, ucfirst(ep_latin1(nombreEnLettres(number_format($moyenne['moyenne_generale'], 2)))), 0, 0);
     } else {
         // Gérer le cas où il n'y a pas de moyenne
         $pdf->SetXY(73, 249.5);
@@ -921,7 +921,7 @@ $pdf->SetXY(22, 256);
 $pdf->line(74, 250, 109, 250);
 // $pdf->SetXY(70,242.5);
 // $pdf->SetFont('Arial','',10);
-// $pdf->cell(($largeur_page/4)-5,8,utf8_decode(nombreEnLettres($moyenne_trimestre_actuel)),0,0,);
+// $pdf->cell(($largeur_page/4)-5,8,ep_latin1(nombreEnLettres($moyenne_trimestre_actuel)),0,0,);
 
 
 $pdf->SetFont('Arial', '', 8);
@@ -983,7 +983,7 @@ if ($allniveau['nom'] == "Trimestre 3") {
             $pdf->SetTextColor(255, 0, 0); // Rouge
             $pdf->SetFont('Arial', 'B', 11);
             $pdf->SetXY(15, 270);
-            $pdf->Cell(58, 0, utf8_decode('PASSE EN CLASSE SUPÉRIEURE'), 0, 0, 'C');
+            $pdf->Cell(58, 0, ep_latin1('PASSE EN CLASSE SUPÉRIEURE'), 0, 0, 'C');
             $pdf->SetTextColor(0, 0, 0); // Remettre la couleur en noir
         } elseif ($moyenne_annuelle < 9) {
             $pdf->SetTextColor(255, 0, 0); // Rouge
@@ -994,7 +994,7 @@ if ($allniveau['nom'] == "Trimestre 3") {
             $pdf->SetTextColor(255, 0, 0); // Rouge
             $pdf->SetFont('Arial', 'B', 11);
             $pdf->SetXY(17, 275);
-            $pdf->Cell(60, 0, utf8_decode('REDOUBLE LA CLASSE'), 0, 0, 'C');
+            $pdf->Cell(60, 0, ep_latin1('REDOUBLE LA CLASSE'), 0, 0, 'C');
             $pdf->SetTextColor(0, 0, 0); // Remettre la couleur en noir
         }
     }
@@ -1023,7 +1023,7 @@ setlocale(LC_TIME, 'fr_FR.UTF-8'); // Définit la locale en français
 $pdf->SetXY(146, 50);
 $pdf->SetXY(146, 253);
 $pdf->SetFont('Arial', '', 11);
-$pdf->cell(-2, -9, utf8_decode('Fait à Lomé le, ' . ucfirst(moisEnFrancais(date('Y-m-d')))), 0, 0,);
+$pdf->cell(-2, -9, ep_latin1('Fait à Lomé le, ' . ucfirst(moisEnFrancais(date('Y-m-d')))), 0, 0,);
 $pdf->cell(($largeur_page / 4) - 5, 0, 'LE DIRECTEUR DES ETUDES', 0, 0,);
 
 $stmt = $con->prepare("SELECT ecole.directeur,annees_scolaires.annee as annees FROM ecole JOIN annees_scolaires ON ecole.annee = annees_scolaires.id");
@@ -1031,9 +1031,9 @@ $stmt->execute();
 $directeur = $stmt->fetch(PDO::FETCH_ASSOC);
 $pdf->SetFont('Arial', '', 11);
 $pdf->SetXY(152, 273);
-$pdf->cell(($largeur_page / 4) - 5, 0, utf8_decode('' . $directeur['directeur']), 0, 0,);
+$pdf->cell(($largeur_page / 4) - 5, 0, ep_latin1('' . $directeur['directeur']), 0, 0,);
 
 
 $pdf->SetAutoPageBreak(true, 0);
 
-$pdf->Output('I', utf8_decode($resultats['nom_classe'] . ' - ' . $resultats['nom_eleve'] . ' ' . $resultats['prenom']) . '.pdf');
+$pdf->Output('I', ep_latin1($resultats['nom_classe'] . ' - ' . $resultats['nom_eleve'] . ' ' . $resultats['prenom']) . '.pdf');

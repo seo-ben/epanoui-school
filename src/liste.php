@@ -102,7 +102,7 @@ try {
     $pdf->Cell(0, 0,  $pdf->PageNo() . '/{nb}', 0, 0, 'C');
 
     // Sortie du PDF
-    // $pdf->Output('Liste_' .utf8_decode($classe_info['classe_nom']) . '.pdf', 'D');
+    // $pdf->Output('Liste_' .ep_latin1($classe_info['classe_nom']) . '.pdf', 'D');
     $pdf->Output('I', 'liste_de_classe_'.mb_convert_encoding($classe_info['classe_nom'], 'ISO-8859-1', 'UTF-8').'.pdf');
 
 } catch (PDOException $e) {

@@ -101,14 +101,14 @@ class TestResultManager {
  
  
             // En-tête
-            $pdf->Cell(0, 10, utf8_decode('Résultats du Test N°' . $numero_test), 0, 1, 'C');
-            $pdf->Cell(0, 10, utf8_decode('Classe: ' . $classe['nom']), 0, 1, 'C');
+            $pdf->Cell(0, 10, ep_latin1('Résultats du Test N°' . $numero_test), 0, 1, 'C');
+            $pdf->Cell(0, 10, ep_latin1('Classe: ' . $classe['nom']), 0, 1, 'C');
             $pdf->Ln(10);
 
             // En-têtes du tableau
             $pdf->SetFont('Arial', 'B', 10);
             $pdf->Cell(30, 7, 'Matricule', 1);
-            $pdf->Cell(110, 7, utf8_decode('Nom et Prénom'), 1);
+            $pdf->Cell(110, 7, ep_latin1('Nom et Prénom'), 1);
             $pdf->Cell(30, 7, 'Moyenne', 1);
             $pdf->Cell(20, 7, 'Rang', 1);
             $pdf->Ln();
@@ -117,9 +117,9 @@ class TestResultManager {
             $pdf->SetFont('Arial', '', 10);
             foreach ($resultats as $eleve) {
                 $pdf->Cell(30, 6, $eleve['matricule'], 1);
-                $pdf->Cell(110, 6, utf8_decode($eleve['nom'] .' ' .$eleve['prenom']), 1);
+                $pdf->Cell(110, 6, ep_latin1($eleve['nom'] .' ' .$eleve['prenom']), 1);
                 $pdf->Cell(30, 6, number_format($eleve['moyenne_generale'], 2), 1);
-                $pdf->Cell(20, 6, ($eleve['rang'] == 1) ? $eleve['rang'] .' er' : $eleve['rang'] .utf8_decode(' ème') , 1);
+                $pdf->Cell(20, 6, ($eleve['rang'] == 1) ? $eleve['rang'] .' er' : $eleve['rang'] .ep_latin1(' ème') , 1);
                 $pdf->Ln();
             }
 

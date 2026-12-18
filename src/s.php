@@ -88,9 +88,9 @@ try {
         // Informations de l'élève
         $pdf->SetFont('Arial', 'B', 8);
         $pdf->SetXY(15, 47);
-        $pdf->Cell(0, 5, utf8_decode('Nom et Prénom :'), 0, 0, 'L');
+        $pdf->Cell(0, 5, ep_latin1('Nom et Prénom :'), 0, 0, 'L');
         $pdf->SetFont('Arial', '', 8);
-        $pdf->Cell(0, 5, utf8_decode($resultats['nom_eleve'] . ' ' . $resultats['prenom']), 0, 1, 'L');
+        $pdf->Cell(0, 5, ep_latin1($resultats['nom_eleve'] . ' ' . $resultats['prenom']), 0, 1, 'L');
 
         if ($resultats['date_naissance'] == null) {
             $day = '';
@@ -99,9 +99,9 @@ try {
         }
         $pdf->SetFont('Arial', 'B', 8);
         $pdf->SetXY(15, 52);
-        $pdf->Cell(0, 5, utf8_decode('Date de naissance :'), 0, 0, 'L');
+        $pdf->Cell(0, 5, ep_latin1('Date de naissance :'), 0, 0, 'L');
         $pdf->SetFont('Arial', '', 8);
-        $pdf->Cell(0, 5, utf8_decode($day), 0, 1, 'L');
+        $pdf->Cell(0, 5, ep_latin1($day), 0, 1, 'L');
 
         // Notes et matières
         $stmt = $con->prepare("SELECT niveau_classe_id FROM classes WHERE id = ?");
@@ -190,7 +190,7 @@ try {
         $w_additional = [28, 22, 17, 35, 17, 17, 22];
 
         foreach ($header_additional as $colIndex => $colTitle) {
-            $pdf->Cell($w_additional[$colIndex], 7, utf8_decode($colTitle), 1, 0, 'C', true);
+            $pdf->Cell($w_additional[$colIndex], 7, ep_latin1($colTitle), 1, 0, 'C', true);
         }
         $pdf->Ln();
 
@@ -202,7 +202,7 @@ try {
     $class_info->execute([$classe_id]);
     $class_name = $class_info->fetchColumn();
 
-    $pdf->Output('I', utf8_decode('Bulletins_' . $class_name . '_' . $annee['annee'] . '.pdf'));
+    $pdf->Output('I', ep_latin1('Bulletins_' . $class_name . '_' . $annee['annee'] . '.pdf'));
 
 } catch (PDOException $e) {
     die("Erreur : " . $e->getMessage());
@@ -210,7 +210,7 @@ try {
 
 function addSection($pdf, $title, $data, $w_main = [40, 13, 13, 13, 20, 15, 22, 26.7, 26.7, 22]) {
     $pdf->SetFont('Arial', 'B', 8);
-    $pdf->Cell(array_sum($w_main), 6, utf8_decode($title), 0, 0, 'L', false);
+    $pdf->Cell(array_sum($w_main), 6, ep_latin1($title), 0, 0, 'L', false);
     $pdf->Ln();
     $pdf->SetFont('Arial', '', 9);
 
@@ -219,7 +219,7 @@ function addSection($pdf, $title, $data, $w_main = [40, 13, 13, 13, 20, 15, 22, 
 
     foreach ($data as $row) {
         foreach ($row as $colIndex => $cellValue) {
-            $pdf->Cell($w_main[$colIndex], 6, utf8_decode($cellValue), 1, 0, 'C');
+            $pdf->Cell($w_main[$colIndex], 6, ep_latin1($cellValue), 1, 0, 'C');
             if ($colIndex == 5) {
                 $total_coef += (int)$cellValue;
             }
@@ -231,7 +231,7 @@ function addSection($pdf, $title, $data, $w_main = [40, 13, 13, 13, 20, 15, 22, 
     }
 
     $pdf->SetFont('Arial', '', 8);
-    $pdf->Cell(array_sum(array_slice($w_main, 0, 5)), 6, utf8_decode('Total ' . $title), 1, 0, 'C', false);
+    $pdf->Cell(array_sum(array_slice($w_main, 0, 5)), 6, ep_latin1('Total ' . $title), 1, 0, 'C', false);
     $pdf->Cell($w_main[5], 6, $total_coef, 1, 0, 'C');
     $pdf->Cell($w_main[6], 6, sprintf('%.2f', $total_moy_class), 1, 0, 'C');
     $pdf->Ln();

@@ -26,7 +26,17 @@ foreach ($all_years as $y) {
 }
 
 // 2. Variables de filtrage
-$source_year_id = isset($_GET['source_year']) ? intval($_GET['source_year']) : (isset($all_years[1]) ? $all_years[1]['id'] : null);
+$default_source_year_id = null;
+foreach ($all_years as $y) {
+    if ($active_year && $y['annee'] < $active_year['annee']) {
+        $default_source_year_id = $y['id'];
+        break;
+    }
+}
+if (!$default_source_year_id && $active_year) {
+    $default_source_year_id = $active_year['id'];
+}
+$source_year_id = isset($_GET['source_year']) ? intval($_GET['source_year']) : $default_source_year_id;
 $source_classe_id = isset($_GET['source_classe']) ? intval($_GET['source_classe']) : null;
 $dest_year_id = isset($_GET['dest_year']) ? intval($_GET['dest_year']) : ($active_year ? $active_year['id'] : null);
 $dest_classe_id = isset($_GET['dest_classe']) ? intval($_GET['dest_classe']) : null;
@@ -118,6 +128,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['promote_students'])) 
     <?php require_once('./link.php') ?>
     <style>
         .step-card { border-left: 5px solid #4e5af2; transition: all 0.3s; }
+        @media (min-width: 1200px) {
+            .step-card { position: sticky; top: 90px; }
+            .students-scroll-box { max-height: calc(100vh - 330px); overflow-y: auto; }
+            .students-scroll-box thead th { position: sticky; top: 0; background: #fff; z-index: 2; box-shadow: inset 0 -1px 0 #e2e8f0; }
+        }
         .step-number { background: #4e5af2; color: white; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 10px; }
         .student-row:hover { background-color: #f8f9fa; }
         .badge-cycle { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; }
@@ -139,18 +154,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['promote_students'])) 
 
             <?= $message ?>
 
-            <div class="row">
+            <div class="row align-items-start">
                 <!-- PANNEAU DE CONFIGURATION -->
                 <div class="col-xl-4">
                     <div class="card step-card shadow-sm">
                         <div class="card-header">
-                            <h4 class="card-title"><span class="step-number">1</span> Source (D'oùviennent-ils ?)</h4>
+                            <h4 class="card-title"><span class="step-number">1</span> Source (D'où viennent-ils ?)</h4>
                         </div>
                         <div class="card-body">
                             <form method="GET" id="filterForm">
                                 <div class="form-group">
                                     <label>Année Scolaire Précédente</label>
-                                    <select name="source_year" class="form-control" onchange="this.form.submit()">
+                                    <select name="source_year" class="form-control" onchange="document.querySelector('select[name=source_classe]').value=''; this.form.submit()">
                                         <?php foreach ($all_years as $y): ?>
                                             <option value="<?= $y['id'] ?>" <?= $source_year_id == $y['id'] ? 'selected' : '' ?>>
                                                 <?= htmlspecialchars($y['annee']) ?>
@@ -214,10 +229,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['promote_students'])) 
                                 </div>
                             <?php else: ?>
                                 <form method="POST" id="promotionForm">
+                                    <input type="hidden" name="promote_students" value="1">
                                     <input type="hidden" name="target_year_id" value="<?= $dest_year_id ?>">
                                     <input type="hidden" name="target_classe_id" id="hidden_target_classe">
                                     
-                                    <div class="table-responsive">
+                                    <div class="table-responsive students-scroll-box">
                                         <table class="table table-hover">
                                             <thead>
                                                 <tr>
@@ -245,7 +261,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['promote_students'])) 
                                         </table>
                                     </div>
                                     <div class="text-right mt-4">
-                                        <button type="submit" name="promote_students" class="btn btn-primary btn-lg px-5 shadow" onclick="return validatePromotion()">
+                                        <button type="button" class="btn btn-primary btn-lg px-5 shadow" onclick="openPromotionModal()">
                                             <i class="la la-paper-plane mr-2"></i> Valider la Promotion
                                         </button>
                                     </div>
@@ -253,6 +269,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['promote_students'])) 
                             <?php endif; ?>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmation / validation -->
+    <div class="modal fade" id="confirmPromotionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="promoModalTitle">Confirmation de promotion</h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Fermer" style="border:none; background:none; font-size:1.4rem; cursor:pointer;">&times;</button>
+                </div>
+                <div class="modal-body" id="promoModalBody"></div>
+                <div class="modal-footer" id="promoModalFooter">
+                    <button type="button" class="btn-ep btn-ep-outline" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" id="confirmPromoteBtn" class="btn-ep btn-ep-primary">
+                        <i class="fa fa-check"></i> Confirmer la promotion
+                    </button>
                 </div>
             </div>
         </div>
@@ -268,22 +303,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['promote_students'])) 
             checkboxes.forEach(c => c.checked = !allChecked);
         }
 
-        function validatePromotion() {
-            const targetClasse = document.getElementById('target_classe_selector').value;
+        function openPromotionModal() {
+            const targetSelect = document.getElementById('target_classe_selector');
+            const targetClasse = targetSelect.value;
+            const targetClasseNom = targetSelect.options[targetSelect.selectedIndex]?.text || '';
             const selectedStudents = document.querySelectorAll('.student-checkbox:checked').length;
 
+            const titleEl = document.getElementById('promoModalTitle');
+            const bodyEl = document.getElementById('promoModalBody');
+            const confirmBtn = document.getElementById('confirmPromoteBtn');
+
             if (!targetClasse) {
-                alert("Veuillez choisir la classe de destination dans l'étape 2.");
-                return false;
-            }
-            if (selectedStudents === 0) {
-                alert("Veuillez cocher au moins un élève.");
-                return false;
+                titleEl.textContent = 'Classe de destination requise';
+                bodyEl.innerHTML = '<div class="alert-ep alert-ep-warning mb-0"><i class="fa fa-exclamation-triangle"></i> Veuillez choisir la <strong>Nouvelle Classe</strong> dans l\'étape 2 avant de valider.</div>';
+                confirmBtn.style.display = 'none';
+            } else if (selectedStudents === 0) {
+                titleEl.textContent = 'Aucun élève sélectionné';
+                bodyEl.innerHTML = '<div class="alert-ep alert-ep-warning mb-0"><i class="fa fa-exclamation-triangle"></i> Veuillez cocher au moins un élève dans la liste.</div>';
+                confirmBtn.style.display = 'none';
+            } else {
+                document.getElementById('hidden_target_classe').value = targetClasse;
+                titleEl.textContent = 'Confirmer la promotion';
+                bodyEl.innerHTML = '<p class="mb-2">Voulez-vous vraiment promouvoir <strong>' + selectedStudents + ' élève(s)</strong> vers la classe <strong>' + targetClasseNom + '</strong> ?</p><small class="text-muted">Les élèves déjà inscrits dans l\'année de destination seront ignorés automatiquement.</small>';
+                confirmBtn.style.display = 'inline-flex';
             }
 
-            document.getElementById('hidden_target_classe').value = targetClasse;
-            return confirm("Voulez-vous vraiment promouvoir " + selectedStudents + " élèves dans la classe sélectionnée ?");
+            new bootstrap.Modal(document.getElementById('confirmPromotionModal')).show();
         }
+
+        document.getElementById('confirmPromoteBtn').addEventListener('click', function() {
+            document.getElementById('promotionForm').submit();
+        });
     </script>
 </body>
 </html>

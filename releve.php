@@ -20,19 +20,30 @@ $sql_classe = "SELECT c.id, c.nom, c.niveau_id, n.type_niveau
 $stmt_classe = $con->prepare($sql_classe);
 $stmt_classe->execute(['ecole_id' => $ecole_id, 'annee_id' => $active_annee_id]);
 $classes = $stmt_classe->fetchAll(PDO::FETCH_ASSOC);
-$sql_semesters = "SELECT id, nom as periode, niveau FROM periodes";
-
-$sql = "SELECT id, annee as an FROM annees_scolaires WHERE statut = ?";
-$stmt = $con->prepare($sql);
-$stmt->execute([true]);
-$annee = $stmt->fetch(PDO::FETCH_ASSOC);
-
 $classe_id = isset($_GET['classe_id']) ? $_GET['classe_id'] : "";
 $periode_id = isset($_GET['periode_id']) ? $_GET['periode_id'] : "";
 
-    $stmt_p = $con->prepare($sql_semesters);
-    $stmt_p->execute();
+$selected_niveau_id = null;
+if (!empty($classe_id)) {
+    foreach ($classes as $c) {
+        if ((string)$c['id'] === (string)$classe_id) {
+            $selected_niveau_id = $c['niveau_id'];
+            break;
+        }
+    }
+}
+
+$periode = [];
+if ($selected_niveau_id !== null) {
+    $stmt_p = $con->prepare("
+        SELECT id, REPLACE(nom, 'Semestre', 'Trimestre') as periode, niveau
+        FROM periodes
+        WHERE niveau = ? AND annee_scolaire_id = ?
+        ORDER BY id ASC
+    ");
+    $stmt_p->execute([$selected_niveau_id, $active_annee_id]);
     $periode = $stmt_p->fetchAll(PDO::FETCH_ASSOC);
+}
 ?>
 
 <!DOCTYPE html>
@@ -89,10 +100,12 @@ $periode_id = isset($_GET['periode_id']) ? $_GET['periode_id'] : "";
                                 <div class="form-group">
                                     <label for="periode">Trimestre</label>
                                     <select name="periode_id" id="periode" class="form-control" required>
-                                        <option selected disabled>Trimestre</option>
+                                        <option value="" disabled <?= empty($periode_id) ? 'selected' : '' ?>>
+                                            <?= empty($classe_id) ? 'Choisir d\'abord une classe' : 'Trimestre' ?>
+                                        </option>
                                         <?php foreach ($periode as $p): ?>
                                             <option value="<?= $p['id'] ?>" data-niveau="<?= $p['niveau'] ?>" <?= $periode_id == $p['id'] ? 'selected' : '' ?>>
-                                                <?= htmlspecialchars(str_replace('Semestre', 'Trimestre', $p['periode'])) ?>
+                                                <?= htmlspecialchars($p['periode']) ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
@@ -164,9 +177,9 @@ $periode_id = isset($_GET['periode_id']) ? $_GET['periode_id'] : "";
                         $stmt_students = $con->prepare($sql_students);
                         $stmt_students->execute([
                             $periode_id,
-                            $annee['id'],
+                            $active_annee_id,
                             $classe_id,
-                            $annee['id']
+                            $active_annee_id
                         ]);
 
                         $students = $stmt_students->fetchAll(PDO::FETCH_ASSOC);
@@ -247,68 +260,55 @@ $periode_id = isset($_GET['periode_id']) ? $_GET['periode_id'] : "";
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const classeSelect = $('#classeSelect');
-            const periodeSelect = $('#periode');
-            const niveauInput = $('#niveau_id');
+            const classeSelect = document.getElementById('classeSelect');
+            const periodeSelect = document.getElementById('periode');
+            const niveauInput = document.getElementById('niveau_id');
 
-            // Initialisation de Select2 pour un look premium
-            classeSelect.select2({
-                placeholder: "Choisir la classe",
-                allowClear: true,
-                width: '100%'
-            });
-
-            periodeSelect.select2({
-                placeholder: "Trimestre",
-                allowClear: true,
-                width: '100%'
-            });
-
-            function loadPeriodes(niveau_id, selected_periode_id = null) {
-                if (!niveau_id) {
-                    periodeSelect.empty().append('<option selected disabled>Trimestre</option>').trigger('change');
+            function loadPeriodes(classeId, selectedPeriodeId = null) {
+                if (!classeId) {
+                    periodeSelect.innerHTML = '<option value="" selected disabled>Choisir d\'abord une classe</option>';
                     return;
                 }
 
-                // Effet de chargement
-                periodeSelect.prop('disabled', true);
-                
-                fetch(`./src/api_periods.php?niveau_id=${niveau_id}`)
+                periodeSelect.disabled = true;
+
+                fetch(`./get_periodes.php?classe_id=${encodeURIComponent(classeId)}`)
                     .then(response => response.json())
                     .then(data => {
-                        periodeSelect.empty().append('<option selected disabled>Trimestre</option>');
-                        
-                        data.forEach(p => {
-                            const option = new Option(p.periode, p.id, false, p.id == selected_periode_id);
-                            periodeSelect.append(option);
-                        });
-
-                        periodeSelect.prop('disabled', false).trigger('change');
+                        periodeSelect.innerHTML = '<option value="" disabled>Trimestre</option>';
+                        if (data.success && Array.isArray(data.periodes)) {
+                            data.periodes.forEach(p => {
+                                const option = new Option(p.nom, p.id, false, String(p.id) === String(selectedPeriodeId));
+                                periodeSelect.appendChild(option);
+                            });
+                            if (!selectedPeriodeId) {
+                                periodeSelect.selectedIndex = 0;
+                            }
+                        }
+                        periodeSelect.disabled = false;
                     })
                     .catch(error => {
                         console.error('Erreur lors du chargement des périodes:', error);
-                        periodeSelect.prop('disabled', false);
+                        periodeSelect.disabled = false;
                     });
             }
 
-            // Gestion du changement de classe
-            classeSelect.on('change', function () {
+            classeSelect.addEventListener('change', function () {
                 const selectedOption = this.options[this.selectedIndex];
-                const niveauId = selectedOption ? selectedOption.dataset.niveau : null;
-                niveauInput.val(niveauId);
-                loadPeriodes(niveauId);
+                const niveauId = selectedOption ? selectedOption.dataset.niveau : '';
+                niveauInput.value = niveauId || '';
+                loadPeriodes(this.value);
             });
 
-            // Chargement initial si nécessaire
-            const initialClasseId = "<?= $classe_id ?>";
-            const initialPeriodeId = "<?= $periode_id ?>";
-            
+            const initialClasseId = "<?= htmlspecialchars($classe_id) ?>";
+            const initialPeriodeId = "<?= htmlspecialchars($periode_id) ?>";
             if (initialClasseId) {
-                const selectedOption = classeSelect[0].options[classeSelect[0].selectedIndex];
-                if (selectedOption) {
-                    const niveauId = selectedOption.dataset.niveau;
-                    niveauInput.val(niveauId);
-                    loadPeriodes(niveauId, initialPeriodeId);
+                const selectedOption = classeSelect.options[classeSelect.selectedIndex];
+                if (selectedOption && selectedOption.dataset.niveau) {
+                    niveauInput.value = selectedOption.dataset.niveau;
+                }
+                if (periodeSelect.options.length <= 1) {
+                    loadPeriodes(initialClasseId, initialPeriodeId);
                 }
             }
         });

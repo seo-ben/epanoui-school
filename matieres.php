@@ -63,12 +63,14 @@ try {
         exit();
     }
 
-    // Récupération des classes si un niveau est sélectionné
+    // Récupération des classes si un niveau est sélectionné (année active)
     if (isset($_GET['matiere_call']) && !empty($niveau)) {
         $sql = "SELECT nc.id as classe_id, nc.nom as nom 
                 FROM niveau_classes nc
                 JOIN nivaux n ON nc.niveau_id = n.id
-                WHERE nc.niveau_id = ?";
+                WHERE nc.niveau_id = ?
+                AND nc.annee_id = (SELECT id FROM annees_scolaires WHERE statut = 1 LIMIT 1)
+                ORDER BY nc.id ASC";
         $stmt = $con->prepare($sql);
         $stmt->execute([$niveau]);
         $all_classe = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -82,142 +84,116 @@ try {
     // Log l'erreur dans un fichier de log
     error_log($e->getMessage());
 }
+$page_title = 'Liste des matières';
+ob_start();
 ?>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <?php require_once('./link.php') ?>
-</head>
-<body>
-    <?php require_once('./navbar-sidebar.php') ?>
+<div class="d-flex align-center justify-between mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold mb-1" style="font-size: 1.5rem;">Liste des matières</h2>
+        <p class="text-muted mb-0" style="font-size: 0.9rem;">Consultez et gérez les matières par niveau et classe.</p>
+    </div>
+    <a href="./matiere.php" class="btn-ep btn-ep-primary">
+        <i class="fa fa-plus"></i> Ajouter une matière
+    </a>
+</div>
 
-    <!-- Content body start -->
-    <div class="content-body">
-        <div class="container-fluid">
-            <?php if (isset($_SESSION['success_message'])): ?>
-                <div class="alert alert-success alert-dismissible fade show">
-                    <?php 
-                        echo $_SESSION['success_message']; 
-                        unset($_SESSION['success_message']);
-                    ?>
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
-                </div>
-            <?php endif; ?>
+<?php if (isset($_SESSION['success_message'])): ?>
+    <div class="alert-ep alert-ep-success mb-3">
+        <i class="fa fa-check-circle"></i>
+        <?= htmlspecialchars($_SESSION['success_message']); unset($_SESSION['success_message']); ?>
+    </div>
+<?php endif; ?>
 
-            <?php if (isset($_SESSION['error_message'])): ?>
-                <div class="alert alert-danger alert-dismissible fade show">
-                    <?php 
-                        echo $_SESSION['error_message']; 
-                        unset($_SESSION['error_message']);
-                    ?>
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
-                </div>
-            <?php endif; ?>
+<?php if (isset($_SESSION['error_message'])): ?>
+    <div class="alert-ep alert-ep-error mb-3">
+        <i class="fa fa-exclamation-circle"></i>
+        <?= htmlspecialchars($_SESSION['error_message']); unset($_SESSION['error_message']); ?>
+    </div>
+<?php endif; ?>
 
-            <div class="col-xl-12 col-xxl-12 col-sm-12">
-                <div class="card h-25">
-                    <div class="card-header">
-                        <h5 class="card-title">Voir les matières</h5>
+<div class="card-ep mb-4">
+    <div class="card-ep-header">
+        <h5 class="card-ep-title">Filtrer par niveau</h5>
+    </div>
+    <div class="card-ep-body">
+        <form id="classeForm" method="GET" class="row align-items-end">
+            <div class="col-md-5 mb-2 mb-md-0">
+                <label class="form-ep-label">Niveau</label>
+                <select class="form-ep-control" name="niveau" required>
+                    <option value="" disabled <?= empty($niveau) ? 'selected' : '' ?>>Collège / Lycée</option>
+                    <?php foreach ($all_niveau as $nivaux): ?>
+                        <option value="<?= (int)$nivaux['id'] ?>" <?= $niveau == $nivaux['id'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($nivaux['type_niveau']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" name="matiere_call" value="1" class="btn-ep btn-ep-primary">
+                    <i class="fa fa-search"></i> Voir les matières
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<?php if (!empty($all_classe)): ?>
+    <div class="row">
+        <?php foreach ($all_classe as $classe):
+            $classe_id = $classe['classe_id'];
+            $sql = "SELECT m.id as matiere_id, m.nom as nom_matiere, m.coefficient as coef
+                    FROM matieres m
+                    INNER JOIN nivaux n ON m.niveau = n.id
+                    WHERE m.niveau_classe_id = ? AND m.niveau = ?
+                    ORDER BY m.nom ASC";
+            $stmt = $con->prepare($sql);
+            $stmt->execute([$classe_id, $niveau]);
+            $matieres = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        ?>
+            <div class="col-lg-6 mb-4">
+                <div class="card-ep h-100">
+                    <div class="card-ep-header d-flex align-center justify-between">
+                        <h5 class="card-ep-title"><?= htmlspecialchars($classe['nom']) ?></h5>
+                        <span class="badge-ep badge-ep-info"><?= count($matieres) ?> matière(s)</span>
                     </div>
-                    <div class="card-body">
-                        <form id="classeForm" method="GET">
-                            <div class="row">
-                                <div class="col-lg-4 col-md-4 col-sm-12">
-                                    <div class="form-group">
-                                        <label class="form-label">Niveau</label>
-                                        <select class="form-control" name="niveau">
-                                            <option selected disabled>Collège/Lycée</option>
-                                            <?php foreach ($all_niveau as $nivaux): ?>
-                                                <option value="<?= htmlspecialchars($nivaux['id']) ?>" 
-                                                        <?= $niveau == $nivaux['id'] ? 'selected' : '' ?>>
-                                                    <?= htmlspecialchars($nivaux['type_niveau']) ?>
-                                                </option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="d-flex justify-content-center align-items-lg-center w-100 col-lg-4 col-md-4 col-sm-12 mt-2">
-                                    <button type="submit" name="matiere_call" class="btn btn-primary btn-rounded px-5 btn-lg">
-                                        Voir les matières
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
+                    <div class="card-ep-body p-0">
+                        <?php if (empty($matieres)): ?>
+                            <div class="p-3 text-muted text-center">Aucune matière enregistrée.</div>
+                        <?php else: ?>
+                            <table class="table-ep mb-0">
+                                <tbody>
+                                    <?php foreach ($matieres as $matiere): ?>
+                                        <tr>
+                                            <td class="fw-semibold"><?= htmlspecialchars($matiere['nom_matiere']) ?></td>
+                                            <td style="width: 90px;"><span class="badge-ep badge-ep-info">Coef. <?= htmlspecialchars($matiere['coef']) ?></span></td>
+                                            <td style="width: 60px; text-align: right;">
+                                                <form method="POST" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette matière ?')">
+                                                    <input type="hidden" name="matiere_id" value="<?= (int)$matiere['matiere_id'] ?>">
+                                                    <button type="submit" name="delete_matiere" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                                        <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
-
-            <?php if (!empty($all_classe)): ?>
-                <div class="row">
-                    <?php foreach ($all_classe as $classe): ?>
-                        <div class="col-xl-6 col-xxl-6 col-sm-12">
-                            <div class="card">
-                                <div class="card-header border-bottom d-flex justify-content-center align-items-center">
-                                    <h3><?= htmlspecialchars($classe['nom']) ?></h3>
-                                </div>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <ul>
-                                            <?php 
-                                            $classe_id = $classe['classe_id'];
-                                            $sql = "SELECT 
-                                                m.id as matiere_id, 
-                                                m.nom as nom_matiere,
-                                                m.coefficient as coef
-                                                FROM matieres m
-                                                INNER JOIN nivaux n ON m.niveau = n.id
-                                                WHERE m.niveau_classe_id = ? 
-                                                AND m.niveau = ?
-                                                ORDER BY m.nom ASC";
-                                            $stmt = $con->prepare($sql);
-                                            $stmt->execute([$classe_id, $niveau]);
-                                            $matieres = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-                                            foreach ($matieres as $matiere): 
-                                            ?>
-                                                <li class="mb-2">
-                                                    <i class="fa fa-file-powerpoint-o"></i>  
-                                                    <?= htmlspecialchars($matiere['nom_matiere']) ?>
-                                                    <form method="POST" style="display: inline;">
-                                                        <input type="hidden" 
-                                                               name="matiere_id" 
-                                                               value="<?= htmlspecialchars($matiere['matiere_id']) ?>">
-                                                        <button type="submit" 
-                                                                name="delete_matiere" 
-                                                                class="btn text-danger btn-sm"
-                                                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette matière ?')"
-                                                                style="padding: 2px 8px; margin-left: 10px;">
-                                                            <i class="fa fa-times "></i>
-                                                        </button>
-                                                    </form>
-                                                </li>
-                                            <?php endforeach; ?>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-
-            <?php if (!empty($message)): ?>
-                <div class="alert alert-info">
-                    <?= htmlspecialchars($message) ?>
-                </div>
-            <?php endif; ?>
-        </div>
+        <?php endforeach; ?>
     </div>
+<?php endif; ?>
 
-    <?php require_once('./footer.php') ?>
-    <?php require_once('./scriptjs.php') ?>
-</body>
-</html>
+<?php if (!empty($message)): ?>
+    <div class="alert-ep alert-ep-info mt-3">
+        <i class="fa fa-info-circle"></i> <?= htmlspecialchars($message) ?>
+    </div>
+<?php endif; ?>
+
+<?php
+$page_content = ob_get_clean();
+require_once('./include/layout.php');
+?>

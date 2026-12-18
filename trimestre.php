@@ -241,270 +241,223 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
+$page_title = 'Gestion des trimestres';
+ob_start();
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <?php require_once('./link.php') ?>
-    <style>
-        .active-indicator {
-            width: 10px;
-            height: 10px;
-            background-color: green;
-            border-radius: 50%;
-            display: inline-block;
-        }
-        .desactive-indicator {
-            width: 10px;
-            height: 10px;
-            background-color: red;
-            border-radius: 50%;
-            display: inline-block;
-        }
-    </style>
-</head>
-<body>
-    <?php require_once('./navbar-sidebar.php') ?>
-    <div class="content-body">
-        <div class="container-fluid">
-            <?php if (isset($errors)): ?>
-                <div class="alert alert-danger">
-                    <?php foreach ($errors as $error): ?>
-                        <p><?= htmlspecialchars($error) ?></p>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
+<div class="mb-4">
+    <h2 class="fw-bold mb-1" style="font-size: 1.5rem;">Gestion des trimestres</h2>
+    <p class="text-muted mb-0" style="font-size: 0.9rem;">Configurez les périodes d'évaluation pour le Collège et le Lycée.</p>
+</div>
 
-            <?php if (isset($_SESSION['success'])): ?>
-                <div class="alert alert-success">
-                    <?= htmlspecialchars($_SESSION['success']) ?>
-                    <?php unset($_SESSION['success']); ?>
-                </div>
-            <?php endif; ?>
+<?php if (isset($errors)): ?>
+    <div class="alert-ep alert-ep-error mb-3">
+        <i class="fa fa-exclamation-circle"></i>
+        <div>
+            <?php foreach ($errors as $error): ?>
+                <div><?= htmlspecialchars($error) ?></div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+<?php endif; ?>
 
-            <div class="row">
-                <div class="col-xl-6 col-xxl-6 col-sm-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title">Configurer les trimestres</h5>
+<?php if (isset($_SESSION['success'])): ?>
+    <div class="alert-ep alert-ep-success mb-3">
+        <i class="fa fa-check-circle"></i> <?= htmlspecialchars($_SESSION['success']) ?>
+        <?php unset($_SESSION['success']); ?>
+    </div>
+<?php endif; ?>
+
+<div class="row">
+    <div class="col-xl-4 col-lg-5 mb-4">
+        <div class="card-ep">
+            <div class="card-ep-header">
+                <h5 class="card-ep-title">Configurer un trimestre</h5>
+            </div>
+            <div class="card-ep-body">
+                <form id="periodeForm" action="" method="post">
+                    <div class="form-ep-group">
+                        <label class="form-ep-label">Niveau (Collège / Lycée)</label>
+                        <select class="form-ep-control" name="niveau" required>
+                            <option value="" selected disabled>Sélectionner</option>
+                            <?php foreach ($niveaus as $niveau): ?>
+                                <option value="<?= htmlspecialchars($niveau['id']) ?>">
+                                    <?= htmlspecialchars($niveau['type_niveau']) ?>
+                                </option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+
+                    <div class="form-ep-group">
+                        <label class="form-ep-label">Période</label>
+                        <select name="nom" class="form-ep-control" required>
+                            <option value="" selected disabled>Choisir</option>
+                            <option value="Trimestre 1">Trimestre 1</option>
+                            <option value="Trimestre 2">Trimestre 2</option>
+                            <option value="Trimestre 3">Trimestre 3</option>
+                        </select>
+                    </div>
+
+                    <?php
+                    $stmt = $con->prepare("SELECT id, annee FROM annees_scolaires WHERE statut = 1 LIMIT 1");
+                    $stmt->execute();
+                    $active_annee = $stmt->fetch(PDO::FETCH_ASSOC);
+                    ?>
+                    <input type="hidden" name="annee_scolaire_id" value="<?= (int)($active_annee['id'] ?? 0) ?>">
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-ep-group">
+                                <label class="form-ep-label">Début</label>
+                                <input type="date" name="debut" class="form-ep-control" required>
+                            </div>
                         </div>
-                        <div class="card-body">
-                            <form id="periodeForm" action="#" method="post">
-                                <div class="row">
-                                    <div class="col-lg-6 col-md-6 col-sm-12">
-                                        <div class="form-group">
-                                            <label class="form-label">Collège/Lycée</label>
-                                            <select class="form-control border" name="niveau" required>
-                                                <option selected disabled>Sélectionner</option>
-                                                <?php foreach ($niveaus as $niveau): ?>
-                                                    <option value="<?= htmlspecialchars($niveau['id']) ?>">
-                                                        <?= htmlspecialchars($niveau['type_niveau']) ?>
-                                                    </option>
-                                                <?php endforeach ?>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-6 col-md-6 col-sm-12">
-                                        <div class="form-group">
-                                            <label class="form-label">Trimestre</label>
-                                            <select name="nom" class="form-control" required>
-                                                <option selected disabled>Choisir</option>
-                                                <option value="Trimestre 1">Trimestre 1</option>
-                                                <option value="Trimestre 2">Trimestre 2</option>
-                                                <option value="Trimestre 3">Trimestre 3</option>
-                                                <option value="Trimestre 1">Trimestre 1</option>
-                                                <option value="Trimestre 2">Trimestre 2</option>
-                                                <option value="Trimestre 3">Trimestre 3</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-6 col-md-6 col-sm-6 d-none">
-                                        <div class="form-group">
-                                            <label class="form-label">Année scolaire</label>
-                                            <select class="form-control border" name="annee_scolaire_id" required>
-                                                <?php
-                                                $stmt = $con->prepare("SELECT id, annee FROM annees_scolaires WHERE statut = 1");
-                                                $stmt->execute();
-                                                $annees = $stmt->fetchAll(PDO::FETCH_ASSOC);
-                                                foreach ($annees as $annee) {
-                                                    echo "<option value=\"" . htmlspecialchars($annee['id']) . "\">" . 
-                                                         htmlspecialchars($annee['annee']) . "</option>";
-                                                }
-                                                ?>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-lg-6 col-md-6 col-sm-6">
-                                        <div class="form-group">
-                                            <label class="form-label">Début</label>
-                                            <input type="date" name="debut" class="form-control border" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-6 col-md-6 col-sm-6">
-                                        <div class="form-group">
-                                            <label class="form-label">Fin</label>
-                                            <input type="date" name="fin" class="form-control border" required>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="w-100 d-flex justify-content-center align-items-lg-center">
-                                    <button type="submit" class="btn btn-primary btn-rounded px-5 btn-lg" name="periodes">
-                                        Enregistrer
-                                    </button>
-                                </div>
-                            </form>
+                        <div class="col-md-6">
+                            <div class="form-ep-group">
+                                <label class="form-ep-label">Fin</label>
+                                <input type="date" name="fin" class="form-ep-control" required>
+                            </div>
                         </div>
                     </div>
+
+                    <button type="submit" class="btn-ep btn-ep-primary w-100" name="periodes">
+                        <i class="fa fa-save"></i> Enregistrer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8 col-lg-7 mb-4">
+        <div class="card-ep">
+            <div class="card-ep-header d-flex align-center justify-between">
+                <h5 class="card-ep-title">Liste des périodes (<?= htmlspecialchars($active_annee['annee'] ?? '') ?>)</h5>
+                <span class="badge-ep badge-ep-info"><?= count($periodes) ?> période(s)</span>
+            </div>
+            <div class="card-ep-body p-0">
+                <div class="table-responsive">
+                    <table class="table-ep mb-0">
+                        <thead>
+                            <tr>
+                                <th>Période</th>
+                                <th>Niveau</th>
+                                <th>Début</th>
+                                <th>Fin</th>
+                                <th>Statut</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($periodes as $periode): ?>
+                                <tr>
+                                    <td class="fw-semibold"><?= htmlspecialchars(str_replace('Semestre', 'Trimestre', $periode['nom'])) ?></td>
+                                    <td><span class="badge-ep badge-ep-info"><?= htmlspecialchars($periode['type_niveau'] ?? 'N/A') ?></span></td>
+                                    <td><?= htmlspecialchars($periode['date_debut']) ?></td>
+                                    <td><?= htmlspecialchars($periode['date_fin']) ?></td>
+                                    <td>
+                                        <?= $periode['active']
+                                            ? '<span class="badge-ep badge-ep-success">Active</span>'
+                                            : '<span class="badge-ep badge-ep-warning">Inactive</span>' ?>
+                                    </td>
+                                    <td style="text-align: right; white-space: nowrap;">
+                                        <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editModal<?= (int)$periode['id'] ?>">
+                                            <i class="fa fa-edit"></i> Modifier
+                                        </button>
+                                        <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#statusModal<?= (int)$periode['id'] ?>">
+                                            <i class="fa fa-power-off"></i> Statut
+                                        </button>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-                <div class="col-xl-6 col-xxl-6 col-sm-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title">Liste des périodes</h5>
+<?php foreach ($periodes as $periode): ?>
+    <!-- Modal de modification -->
+    <div class="modal fade" id="editModal<?= (int)$periode['id'] ?>" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: var(--ep-radius-lg); border: none;">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Modifier la période</h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" style="border:none; background:none; font-size:1.4rem;">&times;</button>
+                </div>
+                <form action="" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" name="periode_id" value="<?= (int)$periode['id'] ?>">
+                        <input type="hidden" name="nom" value="<?= htmlspecialchars($periode['nom']) ?>">
+                        <input type="hidden" name="niveau_edit" value="<?= (int)$periode['niveau'] ?>">
+                        <input type="hidden" name="annee_scolaire_id_edit" value="<?= (int)$periode['annee_scolaire_id'] ?>">
+
+                        <div class="form-ep-group">
+                            <label class="form-ep-label">Période</label>
+                            <input type="text" class="form-ep-control" value="<?= htmlspecialchars(str_replace('Semestre', 'Trimestre', $periode['nom'])) ?>" readonly>
                         </div>
-                        <div class="card-body">
-                            <table class="table table-bordered">
-                                <thead class="table-dark">
-                                    <tr>
-                                        <th>Période</th>
-                                        <th>Année</th>
-                                        <th>Début</th>
-                                        <th>Fin</th>
-                                        <th>Statut</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($periodes as $periode): ?>
-                                        <tr>
-                                            <td><?= htmlspecialchars(str_replace('Semestre', 'Trimestre', $periode['nom'])) ?></td>
-                                            <td>
-                                                <?php 
-                                                    $stmt = $con->prepare("SELECT annee FROM annees_scolaires WHERE id = ?");
-                                                    $stmt->execute([$periode['annee_scolaire_id']]);
-                                                    $annee = $stmt->fetch(PDO::FETCH_ASSOC);
-                                                    echo $annee ? htmlspecialchars($annee['annee']) : 'N/A';
-                                                ?>
-                                            </td>
-                                            <td><?= htmlspecialchars($periode['date_debut']) ?></td>
-                                            <td><?= htmlspecialchars($periode['date_fin']) ?></td>
-                                            <td>
-                                                <?= $periode['active'] 
-                                                    ? "<span class='active-indicator'></span> Active" 
-                                                    : "<span class='desactive-indicator'></span> Inactive" ?>
-                                            </td>
-                                            <td>
-                                                <button type="button" class="btn btn-primary btn-sm w-100 my-2" data-toggle="modal" 
-                                                        data-target="#editModal<?= $periode['id'] ?>">
-                                                    Modifier
-                                                </button>
-                                                <button type="button" class="btn btn-info btn-sm w-100" data-toggle="modal" 
-                                                        data-target="#statusModal<?= $periode['id'] ?>">
-                                                    Status
-                                                </button>
-                                            </td>
-                                        </tr>
-
-                                        <!-- Modal de modification -->
-                                        <div class="modal fade" id="editModal<?= $periode['id'] ?>" tabindex="-1" role="dialog">
-                                            <div class="modal-dialog" role="document">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title">Modifier la période</h5>
-                                                        <button type="button" class="close" data-dismiss="modal">
-                                                            <span>&times;</span>
-                                                        </button>
-                                                    </div>
-                                                    <form action="#" method="post">
-                                                        <div class="modal-body">
-                                                            <input type="hidden" name="periode_id" value="<?= $periode['id'] ?>">
-                                                            <input type="hidden" name="nom" value="<?= $periode['nom'] ?>">
-                                                            <input type="hidden" name="niveau_edit" value="<?= $periode['niveau'] ?>">
-                                                            <input type="hidden" name="annee_scolaire_id_edit" value="<?= $periode['annee_scolaire_id'] ?>">
-                                                            
-                                                            <div class="form-group">
-                                                                <label>Période</label>
-                                                                <input type="text" class="form-control" value="<?= htmlspecialchars(str_replace('Semestre', 'Trimestre', $periode['nom'])) ?>" readonly>
-                                                            </div>
-                                                            <div class="form-group">
-                                                                <label>Niveau</label>
-                                                                <input type="text" class="form-control" value="<?= htmlspecialchars($periode['type_niveau']) ?>" readonly>
-                                                            </div>
-                                                            <div class="form-group">
-                                                                <label>Début</label>
-                                                                <input type="date" name="debut_edit" class="form-control" 
-                                                                       value="<?= htmlspecialchars($periode['date_debut']) ?>" required>
-                                                            </div>
-                                                            <div class="form-group">
-                                                                <label>Fin</label>
-                                                                <input type="date" name="fin_edit" class="form-control" 
-                                                                       value="<?= htmlspecialchars($periode['date_fin']) ?>" required>
-                                                            </div>
-                                                        </div>
-                                                        <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
-                                                            <button type="submit" class="btn btn-primary" name="modifier">Enregistrer</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Modal de status -->
-                                        <div class="modal fade" id="statusModal<?= $periode['id'] ?>" tabindex="-1" role="dialog">
-                                            <div class="modal-dialog" role="document">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title">Modifier le statut</h5>
-                                                        <button type="button" class="close" data-dismiss="modal">
-                                                            <span>&times;</span>
-                                                        </button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <p>Statut actuel : 
-                                                            <?= $periode['active'] ? 'Active' : 'Inactive' ?>
-                                                        </p>
-                                                        <div class="d-flex justify-content-around">
-                                                            <form method="post" action="">
-                                                                <input type="hidden" name="periode_id" value="<?= $periode['id'] ?>">
-                                                                <button type="submit" class="btn btn-success" name="periode"
-                                                                    <?= $periode['active'] ? 'disabled' : '' ?>>
-                                                                    Activer
-                                                                </button>
-                                                            </form>
-                                                            <form method="post" action="">
-                                                                <input type="hidden" name="periode_id" value="<?= $periode['id'] ?>">
-                                                                <button type="submit" class="btn btn-danger" name="desactive"
-                                                                    <?= !$periode['active'] ? 'disabled' : '' ?>>
-                                                                    Désactiver
-                                                                </button>
-                                                            </form>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
+                        <div class="form-ep-group">
+                            <label class="form-ep-label">Niveau</label>
+                            <input type="text" class="form-ep-control" value="<?= htmlspecialchars($periode['type_niveau'] ?? '') ?>" readonly>
                         </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-ep-group mb-0">
+                                    <label class="form-ep-label">Début</label>
+                                    <input type="date" name="debut_edit" class="form-ep-control" value="<?= htmlspecialchars($periode['date_debut']) ?>" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-ep-group mb-0">
+                                    <label class="form-ep-label">Fin</label>
+                                    <input type="date" name="fin_edit" class="form-ep-control" value="<?= htmlspecialchars($periode['date_fin']) ?>" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                        <button type="submit" class="btn-ep btn-ep-primary" name="modifier" style="padding: 0.5rem 1.25rem;">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de statut -->
+    <div class="modal fade" id="statusModal<?= (int)$periode['id'] ?>" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: var(--ep-radius-lg); border: none;">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Statut : <?= htmlspecialchars(str_replace('Semestre', 'Trimestre', $periode['nom'])) ?> (<?= htmlspecialchars($periode['type_niveau'] ?? '') ?>)</h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" style="border:none; background:none; font-size:1.4rem;">&times;</button>
+                </div>
+                <div class="modal-body text-center">
+                    <p class="mb-4">Statut actuel :
+                        <?= $periode['active'] ? '<span class="badge-ep badge-ep-success">Active</span>' : '<span class="badge-ep badge-ep-warning">Inactive</span>' ?>
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <form method="post" action="">
+                            <input type="hidden" name="periode_id" value="<?= (int)$periode['id'] ?>">
+                            <button type="submit" class="btn btn-success" name="periode" <?= $periode['active'] ? 'disabled' : '' ?>>
+                                <i class="fa fa-check"></i> Activer
+                            </button>
+                        </form>
+                        <form method="post" action="">
+                            <input type="hidden" name="periode_id" value="<?= (int)$periode['id'] ?>">
+                            <button type="submit" class="btn btn-danger" name="desactive" <?= !$periode['active'] ? 'disabled' : '' ?>>
+                                <i class="fa fa-ban"></i> Désactiver
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <?php require_once('./footer.php') ?>
-</div>
-<?php require_once('./scriptjs.php') ?>
-</body>
-</html>
+<?php endforeach; ?>
+
+<?php
+$page_content = ob_get_clean();
+require_once('./include/layout.php');
+?>

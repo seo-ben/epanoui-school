@@ -1,4 +1,4 @@
-<?php 
+<?php
     $user_id = $_SESSION['user_id'];
     $sql = "SELECT id, nom, role, can_switch_school FROM utilisateurs WHERE id = ?";
     $stmt = $con->prepare($sql);
@@ -15,244 +15,249 @@
     $stmt->execute([$ecole_id]);
     $current_ecole = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // Fetch all ecoles for the switcher
     $stmt = $con->prepare("SELECT id, Ecole FROM ecole");
     $stmt->execute();
     $all_ecoles = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $current_page = basename($_SERVER['PHP_SELF']);
+    $is_active = function($files) use ($current_page) {
+        return in_array($current_page, (array)$files, true);
+    };
 ?>
 
+<!-- Wrapper principal -->
+<div class="main-wrapper-ep">
 
-    <!--**********************************
-        Main wrapper start
-    ***********************************-->
-    <div id="main-wrapper">
+    <!-- Header -->
+    <header class="header-ep">
+        <div class="d-flex align-center justify-between w-100">
+            <div class="d-flex align-center gap-3">
+                <button type="button" class="btn-ep btn-ep-outline d-lg-none" style="padding:0.4rem 0.75rem;" onclick="document.querySelector('.sidebar-ep').classList.toggle('show-mobile')">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <span class="text-ep-dark fw-bold" style="font-size: 1.1rem;"><?= isset($page_title) ? htmlspecialchars($page_title) : 'Tableau de bord' ?></span>
+            </div>
 
-        <!--**********************************
-            Nav header start
-        ***********************************-->
-        <div class="nav-header">
-            <a href="./dashboard.php" class="brand-logo bg-white">
-                <img class="logo-abbr" src="./src/imge/1.png" alt="" >
-                <img class="logo-compact" src="./src/imge/1.png" alt="">
-                <h1 class="brand-title pt-2" style="font-size: 14px;">EPANOUÏ</h1>
-            </a>
+            <div class="d-flex align-center gap-2">
+                <?php if($admin['role'] === 'SuperAdmin'): ?>
+                <div class="ep-dropdown">
+                    <button type="button" class="btn-ep btn-ep-outline ep-dropdown-toggle" style="padding:0.45rem 0.9rem; font-size:0.85rem;">
+                        <i class="fa fa-building"></i> <?= htmlspecialchars($current_ecole['Ecole'] ?? 'École') ?> <i class="fa fa-chevron-down" style="font-size:0.7rem;"></i>
+                    </button>
+                    <div class="ep-dropdown-menu">
+                        <?php foreach ($all_ecoles as $ec): ?>
+                        <form action="switch_school.php" method="POST" style="margin:0;">
+                            <input type="hidden" name="ecole_id" value="<?= $ec['id'] ?>">
+                            <button type="submit" class="ep-dropdown-item">
+                                <i class="fa <?= $ecole_id == $ec['id'] ? 'fa-check text-success' : 'fa-building' ?>"></i>
+                                <span><?= htmlspecialchars($ec['Ecole']) ?></span>
+                            </button>
+                        </form>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <?php endif; ?>
 
-            <div class="nav-control">
-                <div class="hamburger">
-                    <span class="line"></span><span class="line"></span><span class="line"></span>
+                <div class="ep-dropdown">
+                    <button type="button" class="btn-ep btn-ep-outline ep-dropdown-toggle" style="padding:0.45rem 0.9rem; font-size:0.85rem;">
+                        <i class="fa fa-calendar"></i> <?= htmlspecialchars($annee['an'] ?? '') ?> <i class="fa fa-chevron-down" style="font-size:0.7rem;"></i>
+                    </button>
+                    <div class="ep-dropdown-menu">
+                        <div class="px-3 py-2 text-muted" style="font-size:0.8rem; border-bottom:1px solid var(--ep-border);">
+                            Année active : <strong><?= htmlspecialchars($annee['an'] ?? 'Non définie') ?></strong>
+                        </div>
+                        <?php if(isset($_SESSION['user_type']) && ($_SESSION['user_type'] === 'Directeur' || $_SESSION['user_type'] === 'SuperAdmin')): ?>
+                        <a href="./année_scolaire.php" class="ep-dropdown-item">
+                            <i class="fa fa-cog"></i> Gérer les années
+                        </a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="ep-dropdown">
+                    <button type="button" class="btn-ep btn-ep-outline ep-dropdown-toggle position-relative" style="padding:0.45rem 0.85rem; font-size:0.85rem;">
+                        <i class="fa fa-bell"></i>
+                        <span class="badge-ep badge-ep-danger" style="position:absolute; top:-5px; right:-5px; font-size:0.65rem; padding:0.15rem 0.35rem;">•</span>
+                    </button>
+                    <div class="ep-dropdown-menu" style="min-width: 240px;">
+                        <div class="px-3 py-2 fw-semibold" style="font-size:0.85rem; border-bottom:1px solid var(--ep-border);">Notifications</div>
+                        <div class="px-3 py-3 text-muted text-center" style="font-size:0.84rem;">
+                            Aucune nouvelle notification
+                        </div>
+                    </div>
+                </div>
+
+                <a href="javascript:void(0)" onclick="toggleDarkMode()" title="Mode sombre / clair" class="text-ep-gray px-2" style="font-size:1.25rem;">
+                    <i class="fa fa-moon" id="darkModeIcon"></i>
+                </a>
+
+                <div class="ep-dropdown">
+                    <a href="javascript:void(0)" class="text-ep-dark fw-semibold d-flex align-center gap-2 ep-dropdown-toggle px-2 py-1" style="font-size:0.92rem;">
+                        <i class="fa fa-user-circle" style="font-size:1.2rem;"></i>
+                        <span><?= htmlspecialchars($admin['nom'] ?? 'Utilisateur') ?></span>
+                        <i class="fa fa-chevron-down" style="font-size:0.7rem;"></i>
+                    </a>
+                    <div class="ep-dropdown-menu">
+                        <a href="./profile.php" class="ep-dropdown-item">
+                            <i class="fa fa-user"></i> Mon Profil
+                        </a>
+                        <div style="border-top:1px solid var(--ep-border); margin:0.25rem 0;"></div>
+                        <a href="./log-out.php" class="ep-dropdown-item" style="color:var(--ep-danger);">
+                            <i class="fa fa-sign-out-alt"></i> Déconnexion
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
-        <!--**********************************
-            Nav header end
-        ***********************************-->
+    </header>
 
-        <!--**********************************
-            Header start
-        ***********************************-->
-        <div class="header">
-            <div class="header-content">
-                <nav class="navbar navbar-expand">
-                    <div class="collapse navbar-collapse justify-content-between">
-                        <div class="header-left">
-                            <div class="search_bar dropdown">
-                                
-                                <div class="dropdown-menu p-0 m-0">
-                                   
-                                </div>
-                            </div>
-                        </div>
-
-                        <ul class="navbar-nav header-right">
-                            <?php if($admin['role'] === 'SuperAdmin'): ?>
-                            <li class="nav-item dropdown notification_dropdown">
-                                <a class="nav-link bell ai-icon" href="#" role="button" data-toggle="dropdown">
-                                    <button class="btn btn-primary d-flex align-items-center">
-                                        <i class="la la-building mr-2"></i> 
-                                        <?= htmlspecialchars($current_ecole['Ecole'] ?? 'Changer École') ?>
-                                        <i class="fa fa-caret-down ml-2"></i>
-                                    </button>
-                                </a>
-                                <div class="dropdown-menu dropdown-menu-right">
-                                    <ul class="list-unstyled">
-                                        <?php foreach ($all_ecoles as $ec): ?>
-                                            <li class="dropdown-item">
-                                                <form action="switch_school.php" method="POST" style="margin:0;">
-                                                    <input type="hidden" name="ecole_id" value="<?= $ec['id'] ?>">
-                                                    <button type="submit" class="btn btn-link text-dark text-left w-100 p-0" style="text-decoration:none;">
-                                                        <i class="la <?= $ecole_id == $ec['id'] ? 'la-check text-success' : 'la-building-o' ?> mr-2"></i>
-                                                        <?= htmlspecialchars($ec['Ecole']) ?>
-                                                    </button>
-                                                </form>
-                                            </li>
-                                        <?php endforeach; ?>
-                                    </ul>
-                                </div>
-                            </li>
-                            <?php endif; ?>
-                            <li class="nav-item dropdown notification_dropdown">
-                                <a class="nav-link bell ai-icon" href="#" role="button" data-toggle="dropdown">
-                                    <button class="btn btn-success"> <i class="fa fa-calendar"> </i> <?= $annee['an'] ?></button>
-                                </a>
-                            </li>
-                            <li class="nav-item dropdown notification_dropdown">
-                                <a class="nav-link bell ai-icon" href="#" role="button" data-toggle="dropdown">
-                                    <svg id="icon-user" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bell">
-										<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-										<path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-									</svg>
-                                    <div class="pulse-css"></div>
-                                </a>
-                                <div class="dropdown-menu dropdown-menu-right">
-                                    <ul class="list-unstyled">
-                                        <li class="media dropdown-item">
-                                            <span class="success"><i class="ti-user"></i></span>
-                                            <div class="media-body">
-                                                <a href="#">
-                                                    <p><strong>Martin</strong> has added a <strong>customer</strong> Successfully
-                                                    </p>
-                                                </a>
-                                            </div>
-                                            <span class="notify-time">3:20 am</span>
-                                        </li>
-                                        
-                                    </ul>
-                                    <a class="all-notification" href="#">See all notifications <i class="ti-arrow-right"></i></a>
-                                </div>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="javascript:void(0)" onclick="toggleDarkMode()">
-                                    <i class="la la-moon-o" style="font-size: 24px;"></i>
-                                </a>
-                            </li>
-                            <li class="nav-item dropdown header-profile">
-                                <a class="nav-link" href="#" role="button" data-toggle="dropdown">
-                                    <i class="fa fa-user"width="20" ></i>
-                                    <span class="ml-2"><?= $admin['nom'] ?></span>
-                                </a>
-                                <div class="dropdown-menu dropdown-menu-right">
-                                    
-                                    <a href="./log-out.php" class="dropdown-item ai-icon">
-                                        <svg id="icon-logout" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                                        <span class="ml-2">Deconnexion </span>
-                                    </a>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </nav>
-            </div>
+    <!-- Sidebar -->
+    <aside class="sidebar-ep">
+        <div class="brand">
+            <img src="./src/imge/1.png" alt="Logo" style="width:48px; height:48px; border-radius:10px; margin-bottom:0.5rem; background:#fff; padding:4px;">
+            <h1>EPANOUÏ</h1>
         </div>
-        <!--**********************************
-            Header end ti-comment-alt
-        ***********************************-->
+        <ul>
+            <li><a class="<?= $is_active('dashboard.php') ? 'active' : '' ?>" href="./dashboard.php"><i class="fa fa-home"></i><span class="nav-text">Dashboard</span></a></li>
 
-        <!--**********************************
-            Sidebar start
-        ***********************************-->
-        <div class="dlabnav">
-            <div class="dlabnav-scroll">
-                <ul class="metismenu" id="menu">
-                    <li class="nav-label first text-center ">Menu</li>
-                    <li><a class="has-icon" href="./dashboard.php" aria-expanded="false">
-							<i class="la la-home"></i>
-							<span class="nav-text">Dashboard</span>
-						</a>
-                    </li>
+            <?php if(isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'professeur') { ?>
+            <li><a class="<?= $is_active('prof-note.php') ? 'active' : '' ?>" href="./prof-note.php"><i class="fa fa-graduation-cap"></i><span class="nav-text">Saisir mes notes</span></a></li>
+            <?php } ?>
 
-                    <?php if(isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'professeur') { ?>
-                    <li><a class="has-icon" href="./prof-note.php" aria-expanded="false">
-							<i class="la la-graduation-cap"></i>
-							<span class="nav-text">Saisir mes notes</span>
-						</a>
-                    </li>
+            <?php if(isset($_SESSION['user_type']) && ($_SESSION['user_type'] === 'Directeur' || $_SESSION['user_type'] === 'SuperAdmin')) {
+                $ecole_pages = ['administration.php', 'add-utilisateur.php', 'gestion_droits.php', 'année_scolaire.php', 'trimestre.php', 'statistique.php', 'attestation.php'];
+            ?>
+            <li class="has-submenu <?= $is_active($ecole_pages) ? 'open' : '' ?>">
+                <a href="javascript:void(0)" class="submenu-toggle"><i class="fa fa-building"></i><span class="nav-text">École</span><i class="fa fa-chevron-right submenu-arrow"></i></a>
+                <ul class="submenu">
+                    <li><a class="<?= $is_active('administration.php') ? 'active' : '' ?>" href="./administration.php">Administration</a></li>
+                    <?php if(isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'SuperAdmin') { ?>
+                    <li><a class="<?= $is_active('add-utilisateur.php') ? 'active' : '' ?>" href="./add-utilisateur.php">Ajouter un compte</a></li>
+                    <li><a class="<?= $is_active('gestion_droits.php') ? 'active' : '' ?>" href="./gestion_droits.php">Gestion des Droits</a></li>
                     <?php } ?>
+                    <li><a class="<?= $is_active('année_scolaire.php') ? 'active' : '' ?>" href="./année_scolaire.php">Gestion des années</a></li>
+                    <li><a class="<?= $is_active('trimestre.php') ? 'active' : '' ?>" href="trimestre.php">Gestion des trimestres</a></li>
+                    <li><a class="<?= $is_active('statistique.php') ? 'active' : '' ?>" href="./statistique.php">Statistiques</a></li>
+                    <li><a class="<?= $is_active('attestation.php') ? 'active' : '' ?>" href="./attestation.php">Attestation</a></li>
+                </ul>
+            </li>
+            <?php } ?>
 
-					<?php if(isset($_SESSION['user_type']) && ($_SESSION['user_type'] === 'Directeur' || $_SESSION['user_type'] === 'SuperAdmin')) { ?>
-                    <li><a class="has-arrow" href="javascript:void()" aria-expanded="false">
-							<i class="la la-building"></i>
-							<span class="nav-text">Ecole</span>
-						</a>
-                        <ul aria-expanded="false">
-                            <li><a href="./administration.php">Administration</a></li>
-                            <?php if(isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'SuperAdmin') { ?>
-                            <li><a href="./add-utilisateur.php">Ajouter un compte</a></li>
-                            <?php } ?>
-                            <?php if($_SESSION['user_type'] === 'SuperAdmin') { ?>
-                            <li><a href="./gestion_droits.php">Gestion des Droits</a></li>
-                            <?php } ?>
-                            <li><a href="./année_scolaire.php">Gestion des années</a></li>
-                            <li><a href="trimestre.php">Gestion des trimestre</a></li>
-                            <li><a href="./statistique.php">Statiques</a></li>
-                        </ul>
-                    </li>
-                    
-					<li>
-                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
-							<i class="la la-user"></i>
-							<span class="nav-text">gestion des classe</span>
-						</a>
-                        <ul aria-expanded="false">
-                            <li><a href="./classe.php">Classe</a></li>
-                            <li><a href="./matiere.php">Matiere</a></li>
-                            <li><a href="./matieres.php">List des Matieres</a></li>
-                            <li><a href="titulaire.php">Titulaire</a></li>
-                        </ul>
-                    </li>
-					<li>
-                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
-							<i class="la la-user"></i>
-							<span class="nav-text">Professeurs</span>
-						</a>
-                        
-                        <ul aria-expanded="false">
-                            <li><a href="./all-professors.php">Liste des Professeur</a></li>
-                            <li><a href="./add-professor.php">Ajouter Professeur</a></li>
-                            <li><a href="./professeur-matiere.php">Matières à enseiger</a></li>
-                            <li><a href="./retirer-matiere.php">Retirer les matières</a></li>
-                        </ul>
-                    </li>
-                    <?php } ?>
+            <?php $classe_pages = ['classe.php', 'matiere.php', 'matieres.php', 'titulaire.php']; ?>
+            <li class="has-submenu <?= $is_active($classe_pages) ? 'open' : '' ?>">
+                <a href="javascript:void(0)" class="submenu-toggle"><i class="fa fa-school"></i><span class="nav-text">Classes</span><i class="fa fa-chevron-right submenu-arrow"></i></a>
+                <ul class="submenu">
+                    <li><a class="<?= $is_active('classe.php') ? 'active' : '' ?>" href="./classe.php">Gérer les classes</a></li>
+                    <li><a class="<?= $is_active('matiere.php') ? 'active' : '' ?>" href="./matiere.php">Matières</a></li>
+                    <li><a class="<?= $is_active('matieres.php') ? 'active' : '' ?>" href="./matieres.php">Liste des matières</a></li>
+                    <li><a class="<?= $is_active('titulaire.php') ? 'active' : '' ?>" href="titulaire.php">Titulaires</a></li>
+                </ul>
+            </li>
 
-					<?php if(isset($_SESSION['user_type']) && $_SESSION['user_type'] !== 'professeur') { ?>
-					<li><a class="has-arrow" href="javascript:void()" aria-expanded="false">
-							<i class="la la-users"></i>
-							<span class="nav-text">Gestion des eleves</span>
-						</a>
-                        <ul aria-expanded="false">
-                            <li><a href="./all-students.php">Liste des élèves</a></li>
-                            <li><a href="./classes-eleves.php">Eleves par Classe</a></li>
-                            <?php if(isset($_SESSION['user_type']) && ($_SESSION['user_type'] === 'Directeur' || $_SESSION['user_type'] === 'Adjoin' || $_SESSION['user_type'] === 'SuperAdmin')) { ?>
-                            <li><a href="./add-student.php">Ajouter un élève</a></li>
-                            <?php } ?>
-                            <?php if(isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'SuperAdmin') { ?>
-                            <li><a href="./promotion.php">Promotions (Passage)</a></li>
-                            <?php } ?>
-                        </ul>
-                    </li>
-                    <?php } ?>
+            <?php $prof_pages = ['all-professors.php', 'add-professor.php', 'professeur-matiere.php', 'retirer-matiere.php']; ?>
+            <li class="has-submenu <?= $is_active($prof_pages) ? 'open' : '' ?>">
+                <a href="javascript:void(0)" class="submenu-toggle"><i class="fa fa-users"></i><span class="nav-text">Professeurs</span><i class="fa fa-chevron-right submenu-arrow"></i></a>
+                <ul class="submenu">
+                    <li><a class="<?= $is_active('all-professors.php') ? 'active' : '' ?>" href="./all-professors.php">Liste des professeurs</a></li>
+                    <li><a class="<?= $is_active('add-professor.php') ? 'active' : '' ?>" href="./add-professor.php">Ajouter un professeur</a></li>
+                    <li><a class="<?= $is_active('professeur-matiere.php') ? 'active' : '' ?>" href="./professeur-matiere.php">Matières à enseigner</a></li>
+                    <li><a class="<?= $is_active('retirer-matiere.php') ? 'active' : '' ?>" href="./retirer-matiere.php">Retirer des matières</a></li>
+                </ul>
+            </li>
 
-                    <?php if(isset($_SESSION['user_type']) && $_SESSION['user_type'] !== 'professeur') { ?>
-                    <li><a class="has-arrow" href="javascript:void()" aria-expanded="false">
-							<i class="la la-star "></i>
-							<span class="nav-text">Gestion des note</span>
-						</a>
-                        <ul aria-expanded="false">
-                            <li><a href="./liste de note .php">Fiche de note</a></li>
-                            <li><a href="./noteg.php">Enregistrer notes</a></li>
-                            <li><a href="./note_test.php">Examen</a></li>
-                            <li><a href="./liste_tests.php">Liste d'examen</a></li>
-                            <?php if(isset($_SESSION['user_type']) && ($_SESSION['user_type'] === 'Directeur' || $_SESSION['user_type'] === 'Adjoin' || $_SESSION['user_type'] === 'SuperAdmin')) { ?>
-                                <li><a href="./modifier-note.php">Modification des notes</a></li>
-                                <li><a href="./all-note.php">Voir les notes</a></li>
-                                <li><a href="./releve.php">Bulletins</a></li>
-                            <?php } ?>
-                        </ul>
-                    </li>
+            <?php if(isset($_SESSION['user_type']) && $_SESSION['user_type'] !== 'professeur') {
+                $eleve_pages = ['all-students.php', 'classes-eleves.php', 'add-student.php', 'reinscription.php', 'promotion.php'];
+            ?>
+            <li class="has-submenu <?= $is_active($eleve_pages) ? 'open' : '' ?>">
+                <a href="javascript:void(0)" class="submenu-toggle"><i class="fa fa-child"></i><span class="nav-text">Élèves</span><i class="fa fa-chevron-right submenu-arrow"></i></a>
+                <ul class="submenu">
+                    <li><a class="<?= $is_active('all-students.php') ? 'active' : '' ?>" href="./all-students.php">Liste des élèves</a></li>
+                    <li><a class="<?= $is_active('classes-eleves.php') ? 'active' : '' ?>" href="./classes-eleves.php">Élèves par classe</a></li>
+                    <?php if(isset($_SESSION['user_type']) && ($_SESSION['user_type'] === 'Directeur' || $_SESSION['user_type'] === 'Adjoin' || $_SESSION['user_type'] === 'SuperAdmin')) { ?>
+                    <li><a class="<?= $is_active('add-student.php') ? 'active' : '' ?>" href="./add-student.php">Ajouter un élève</a></li>
+                    <li><a class="<?= $is_active('reinscription.php') ? 'active' : '' ?>" href="./reinscription.php">Réinscrire un élève</a></li>
                     <?php } ?>
-				</ul>					
-            </div>
-        </div>
-        <!--**********************************
-            Sidebar end
-        ***********************************-->
+                    <?php if(isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'SuperAdmin') { ?>
+                    <li><a class="<?= $is_active('promotion.php') ? 'active' : '' ?>" href="./promotion.php">Promotions (Passage)</a></li>
+                    <?php } ?>
+                </ul>
+            </li>
+            <?php } ?>
+
+            <?php if(isset($_SESSION['user_type']) && $_SESSION['user_type'] !== 'professeur') {
+                $note_pages = ['liste de note .php', 'noteg.php', 'note_test.php', 'liste_tests.php', 'modifier-note.php', 'all-note.php', 'releve.php'];
+            ?>
+            <li class="has-submenu <?= $is_active($note_pages) ? 'open' : '' ?>">
+                <a href="javascript:void(0)" class="submenu-toggle"><i class="fa fa-star"></i><span class="nav-text">Notes</span><i class="fa fa-chevron-right submenu-arrow"></i></a>
+                <ul class="submenu">
+                    <li><a class="<?= $is_active('liste de note .php') ? 'active' : '' ?>" href="./liste de note .php">Fiche de note</a></li>
+                    <li><a class="<?= $is_active('noteg.php') ? 'active' : '' ?>" href="./noteg.php">Enregistrer des notes</a></li>
+                    <li><a class="<?= $is_active('note_test.php') ? 'active' : '' ?>" href="./note_test.php">Examens</a></li>
+                    <li><a class="<?= $is_active('liste_tests.php') ? 'active' : '' ?>" href="./liste_tests.php">Liste des examens</a></li>
+                    <?php if(isset($_SESSION['user_type']) && ($_SESSION['user_type'] === 'Directeur' || $_SESSION['user_type'] === 'Adjoin' || $_SESSION['user_type'] === 'SuperAdmin')) { ?>
+                    <li><a class="<?= $is_active('modifier-note.php') ? 'active' : '' ?>" href="./modifier-note.php">Modifier les notes</a></li>
+                    <li><a class="<?= $is_active('all-note.php') ? 'active' : '' ?>" href="./all-note.php">Voir les notes</a></li>
+                    <li><a class="<?= $is_active('releve.php') ? 'active' : '' ?>" href="./releve.php">Bulletins</a></li>
+                    <?php } ?>
+                </ul>
+            </li>
+            <?php } ?>
+        </ul>
+    </aside>
+
+    <script>
+        // Sidebar accordéon
+        document.querySelectorAll('.sidebar-ep .submenu-toggle').forEach(function(toggle) {
+            toggle.addEventListener('click', function() {
+                var parent = this.parentElement;
+                var wasOpen = parent.classList.contains('open');
+                document.querySelectorAll('.sidebar-ep .has-submenu.open').forEach(function(item) {
+                    item.classList.remove('open');
+                });
+                if (!wasOpen) parent.classList.add('open');
+            });
+        });
+
+        // Navbar dropdowns
+        document.querySelectorAll('.ep-dropdown-toggle').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var menu = this.parentElement.querySelector('.ep-dropdown-menu');
+                var isOpen = menu.classList.contains('show');
+                document.querySelectorAll('.ep-dropdown-menu.show').forEach(function(m) {
+                    m.classList.remove('show');
+                });
+                if (!isOpen) menu.classList.add('show');
+            });
+        });
+        document.addEventListener('click', function() {
+            document.querySelectorAll('.ep-dropdown-menu.show').forEach(function(m) {
+                m.classList.remove('show');
+            });
+        });
+
+        // Mode sombre
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            var isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('ep_dark_mode', isDark ? '1' : '0');
+            var icon = document.getElementById('darkModeIcon');
+            if (icon) {
+                icon.className = isDark ? 'fa fa-sun' : 'fa fa-moon';
+            }
+        }
+        if (localStorage.getItem('ep_dark_mode') === '1') {
+            document.body.classList.add('dark-mode');
+            var icon = document.getElementById('darkModeIcon');
+            if (icon) icon.className = 'fa fa-sun';
+        }
+    </script>
+
+    <?php if (isset($page_content)): ?>
+    <!-- Contenu principal (rempli par $page_content) -->
+    <div class="content-body-ep">
+        <?= $page_content ?>
+    </div>
+    <?php endif; ?>
+
+</div>

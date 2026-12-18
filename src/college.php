@@ -840,13 +840,13 @@ foreach ($resultat as $resultats) {
                 $pdf->SetTextColor(255, 0, 0);
                 if ($moyenne_annuelle > 9) {
                     $pdf->SetXY(12, 270);
-                    $pdf->Cell(60, 0, utf8_decode('PASSE EN CLASSE SUPÉRIEURE'), 0, 0, 'C');
+                    $pdf->Cell(60, 0, ep_latin1('PASSE EN CLASSE SUPÉRIEURE'), 0, 0, 'C');
                 } elseif ($moyenne_annuelle < 9) {
                     $pdf->SetXY(12, 270);
-                    $pdf->Cell(60, 0, utf8_decode(''), 0, 0, 'C');
+                    $pdf->Cell(60, 0, ep_latin1(''), 0, 0, 'C');
                 } else {
                     $pdf->SetXY(15, 270);
-                    $pdf->Cell(60, 0, utf8_decode('REDOUBLE LA CLASSE'), 0, 0, 'C');
+                    $pdf->Cell(60, 0, ep_latin1('REDOUBLE LA CLASSE'), 0, 0, 'C');
                 }
                 $pdf->SetTextColor(0, 0, 0);
             }

@@ -23,3 +23,13 @@ try {
     error_log("DB Connection Error: " . $e->getMessage());
     $db_connection_error = "Erreur de connexion à la base de données. Veuillez contacter l'administrateur.";
 }
+
+if (!function_exists('ep_latin1')) {
+    function ep_latin1($str): string
+    {
+        if ($str === null) {
+            return '';
+        }
+        return mb_convert_encoding((string)$str, 'ISO-8859-1', 'UTF-8');
+    }
+}

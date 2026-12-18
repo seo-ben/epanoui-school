@@ -1,16 +1,22 @@
     <link rel="icon" type="image/png" sizes="16x16" href="./assets/image/logo/favicon.png">
-	<link rel="stylesheet" href="./assets/vendor/bootstrap-select/dist/css/bootstrap-select.min.css">
-    <link rel="stylesheet" href="./assets/vendor/jqvmap/css/jqvmap.min.css">
-	<link rel="stylesheet" href="./assets/vendor/chartist/css/chartist.min.css">
-    <link rel="stylesheet" href="./assets/css/style.css">
-	<link rel="stylesheet" href="./assets/css/skin-2.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="./assets/icons/line-awesome/css/line-awesome.min.css">
-    <link rel="stylesheet" href="./assets/icons/material-design-iconic-font/css/materialdesignicons.min.css">
-    <link rel="stylesheet" href="./assets/icons/simple-line-icons/css/simple-line-icons.css">
-    <link rel="stylesheet" href="./assets/icons/font-awesome-old/css/font-awesome.min.css">
-    <link rel="stylesheet" href="./assets/icons/themify-icons/css/themify-icons.css">
-    <link rel="stylesheet" href="./assets/vendor/datatables/css/jquery.dataTables.min.css">
-	<!-- Pick date -->
-    <link rel="stylesheet" href="./assets/vendor/pickadate/themes/default.css">
-    <link rel="stylesheet" href="./assets/vendor/pickadate/themes/default.date.css">
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="./assets/css/bootstrap.css">
+
+    <!-- EPANOUÏ Design System (unifié) -->
+    <link rel="stylesheet" href="./assets/css/epanoui-design.css">
+
+    <!-- Plugins tiers -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/metismenu@3.0.7/dist/metisMenu.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/perfect-scrollbar@1.5.5/css/perfect-scrollbar.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+
+    <!-- Pick date -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pickadate@3.6.2/lib/compressed/themes/default.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pickadate@3.6.2/lib/compressed/themes/default.date.css">
     <link rel="stylesheet" href="./assets/css/dark-mode.css">

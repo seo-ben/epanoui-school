@@ -32,10 +32,10 @@ $pdf->SetTextColor($noir[0], $noir[1], $noir[2]);
 
 // Informations du lycée à gauche
 $pdf->SetXY(42, 15);
-$pdf->Cell(0, 5, utf8_decode('ÉLÈVE ÉPANOUI'), 0, 1);
+$pdf->Cell(0, 5, ep_latin1('ÉLÈVE ÉPANOUI'), 0, 1);
 $pdf->SetFont('Arial', '', 10);
 $pdf->SetX(42);
-$pdf->Cell(0, 5,  utf8_decode('BP 20176, lomé-Adidogome'), 0, 1);
+$pdf->Cell(0, 5,  ep_latin1('BP 20176, lomé-Adidogome'), 0, 1);
 $pdf->SetX(42);
 $pdf->Cell(0, 5, 'Tel. 01 02 03 04 05', 0, 1);
 $pdf->SetX(42);
@@ -52,14 +52,14 @@ $background_couleur = [142, 162, 198];
 // Informations  centrées horizontalement dans le bloc droit
 $pdf->SetFont('Arial', 'B', 10);
 $pdf->SetXY($pos_x, $pos_y);
-$pdf->Cell($largeur_bloc, 5,  utf8_decode('République Togolaise Démocratique et Populaire'), 0, 1, 'C');
+$pdf->Cell($largeur_bloc, 5,  ep_latin1('République Togolaise Démocratique et Populaire'), 0, 1, 'C');
 $pdf->SetX($pos_x);
-$pdf->Cell($largeur_bloc, 5,  utf8_decode('Démocratique et Populaire'), 0, 1, 'C');
+$pdf->Cell($largeur_bloc, 5,  ep_latin1('Démocratique et Populaire'), 0, 1, 'C');
 $pdf->SetFont('Arial', '', 10);
 $pdf->SetX($pos_x);
-$pdf->Cell($largeur_bloc, 5,  utf8_decode('Ministère de l\'éducation nationale'), 0, 1, 'C');
+$pdf->Cell($largeur_bloc, 5,  ep_latin1('Ministère de l\'éducation nationale'), 0, 1, 'C');
 $pdf->SetX($pos_x);
-$pdf->Cell($largeur_bloc, 5,  utf8_decode('Direction de l\'académie lomé'), 0, 1, 'C');
+$pdf->Cell($largeur_bloc, 5,  ep_latin1('Direction de l\'académie lomé'), 0, 1, 'C');
 // Position et début de la bordure
 $pdf->SetXY(122, 30);
 
@@ -71,12 +71,12 @@ $pdf->SetFont('Arial', 'B', 11);
 $pdf->SetTextColor(255, 255, 255);
 // Première cellule pour l'année scolaire
 $pdf->SetXY(115, 30);
-$pdf->Cell(85, 5, utf8_decode('Bulletin de note du troisième trimestre'), 0, 1, 'C', true);
+$pdf->Cell(85, 5, ep_latin1('Bulletin de note du troisième trimestre'), 0, 1, 'C', true);
 
 // Deuxième cellule pour le bulletin de note
 $pdf->SetFont('Arial', '', 11);
 $pdf->SetXY(115, 35);
-$pdf->Cell(85, 5, utf8_decode('Année scolaire 2024-2025'), 0, 1, 'C', true);
+$pdf->Cell(85, 5, ep_latin1('Année scolaire 2024-2025'), 0, 1, 'C', true);
 
 // Ajouter une ligne en haut
 $pdf->SetDrawColor($noir[0], $noir[1], $noir[2]); // Couleur de la ligne
@@ -98,16 +98,16 @@ $pdf->SetTextColor(0, 0, 0);
 
 // Ajouter les informations de l'étudiant directement dans les cellules
 $pdf->SetXY($x, $y);
-$pdf->Cell(50, 10, utf8_decode("Matricule de l'élève"), 0, 0);
+$pdf->Cell(50, 10, ep_latin1("Matricule de l'élève"), 0, 0);
 $pdf->Cell(50, 10, ": 08A0005", 0, 1);
 
 $pdf->SetXY($x, $y + 7);
-$pdf->Cell(50, 10, utf8_decode("Nom et prenom de l'élève"), 0, 0);
-$pdf->Cell(50, 10, utf8_decode(": BELOUADEH Abderrazak"), 0, 1);
+$pdf->Cell(50, 10, ep_latin1("Nom et prenom de l'élève"), 0, 0);
+$pdf->Cell(50, 10, ep_latin1(": BELOUADEH Abderrazak"), 0, 1);
 
 $pdf->SetXY($x, $y + 14);
 $pdf->Cell(50, 10, "Date et lieu de naissance", 0, 0);
-$pdf->Cell(50, 10, utf8_decode(": 12/06/1988 a Mazouna"), 0, 1);
+$pdf->Cell(50, 10, ep_latin1(": 12/06/1988 a Mazouna"), 0, 1);
 
 $pdf->SetXY($x +120, $y);
 $pdf->Cell(50, 10, "Classe/effectif", 0, 0);
@@ -115,14 +115,14 @@ $pdf->SetXY($x +152, $y);
 $pdf->Cell(10, 10, ": 2nde A4", 0, 1);
 
 $pdf->SetXY($x +120, $y + 7);
-$pdf->Cell(50, 10, utf8_decode("Classe doublée"), 0, 0);
+$pdf->Cell(50, 10, ep_latin1("Classe doublée"), 0, 0);
 $pdf->SetXY($x +152, $y + 7);
 $pdf->Cell(10, 10, ": -", 0, 1);
 
 $pdf->SetXY($x +120, $y + 14);
 $pdf->Cell(50, 10, "Adresse", 0, 0);
 $pdf->SetXY($x +152, $y + 14);
-$pdf->Cell(10, 10, utf8_decode(": Tamda Mazouna"), 0, 1);
+$pdf->Cell(10, 10, ep_latin1(": Tamda Mazouna"), 0, 1);
 /*********************************************/
 //                                           //
 //               corps                       //
@@ -152,14 +152,14 @@ $header_main = [
 // Dessiner les colonnes principales
 $pdf->SetFont('Arial', 'B', 6.5);
 foreach ($header_main as $colIndex => $colTitle) {
-    $pdf->Cell($w_main[$colIndex], 7, utf8_decode($colTitle), 1, 0, 'C', true);
+    $pdf->Cell($w_main[$colIndex], 7, ep_latin1($colTitle), 1, 0, 'C', true);
 }
 $pdf->Ln();
 
 // Fonction pour afficher une section et calculer les totaux
 function addSection($pdf, $title, $data, $w_main) {
     $pdf->SetFont('Arial', 'B', 8);
-    $pdf->Cell(array_sum($w_main), 6, utf8_decode($title), 1, 0, 'L', false);
+    $pdf->Cell(array_sum($w_main), 6, ep_latin1($title), 1, 0, 'L', false);
     $pdf->Ln();
 
     $pdf->SetFont('Arial', '', 6);
@@ -168,7 +168,7 @@ function addSection($pdf, $title, $data, $w_main) {
 
     foreach ($data as $row) {
         foreach ($row as $colIndex => $cellValue) {
-            $pdf->Cell($w_main[$colIndex], 6, utf8_decode($cellValue), 1, 0, 'C');
+            $pdf->Cell($w_main[$colIndex], 6, ep_latin1($cellValue), 1, 0, 'C');
             if ($colIndex == 3) {
                 $total_moy_class += (float)$cellValue;
             }
@@ -180,7 +180,7 @@ function addSection($pdf, $title, $data, $w_main) {
     }
 
     $pdf->SetFont('Arial', '', 8);
-    $pdf->Cell(array_sum(array_slice($w_main, 0, 6)), 6, utf8_decode('Total ' . $title), 1, 0, 'C', false);
+    $pdf->Cell(array_sum(array_slice($w_main, 0, 6)), 6, ep_latin1('Total ' . $title), 1, 0, 'C', false);
     $pdf->Cell($w_main[6], 6, '', 1, 0, 'C'); // Cellule vide après Moy. Trim
     $pdf->Cell($w_main[7], 6, $total_coef, 1, 0, 'C'); // Total des coefficients
     $pdf->Cell($w_main[8], 6, sprintf('%.2f', $total_moy_class / count($data)), 1, 0, 'C'); // Moyenne des moyennes
@@ -223,7 +223,7 @@ $total_note_definitif = ($moy_sci + $moy_lit  + $moy_comp );
 
 // Ajouter la ligne finale
 $pdf->SetFont('Arial', 'B', 8);
-$pdf->Cell(array_sum(array_slice($w_main, 0, 6)), 6, utf8_decode('Total Général :'), 1, 0, 'C', false);
+$pdf->Cell(array_sum(array_slice($w_main, 0, 6)), 6, ep_latin1('Total Général :'), 1, 0, 'C', false);
 $pdf->Cell($w_main[6], 6, $total_coef, 0, 0, 'C'); // Cellule vide après Moy. Trim
 $pdf->Cell($w_main[7], 6, sprintf('%.2f', $total_note_definitif), 1, 0, 'C'); // Total des coefficients
 $pdf->Cell($w_main[8], 6, '', 1, 0, 'C'); // Moyenne définitive
@@ -252,7 +252,7 @@ $w_additional = [28, 22,17, 35, 17, 17, 22];  // Largeur de chaque colonne
 $pdf->SetFont('Arial', 'B', 6.5);
 $pdf->SetXY(10,185);
 foreach ($header_additional as $colIndex => $colTitle) {
-    $pdf->Cell($w_additional[$colIndex], 7, utf8_decode($colTitle), 1, 0, 'C', true);
+    $pdf->Cell($w_additional[$colIndex], 7, ep_latin1($colTitle), 1, 0, 'C', true);
 }
 $pdf->Ln();
 
@@ -272,7 +272,7 @@ foreach ($data_additional as $row) {
         if ($colIndex == 7) {
             $pdf->Cell($w_additional[$colIndex], 6, '', 0, 0, 'C'); // Pas de bordure et vide
         } else {
-            $pdf->Cell($w_additional[$colIndex], 6, utf8_decode($cellValue), 1, 0, 'C'); // Bordure pour les autres colonnes
+            $pdf->Cell($w_additional[$colIndex], 6, ep_latin1($cellValue), 1, 0, 'C'); // Bordure pour les autres colonnes
         }
     }
     $pdf->Ln();
@@ -353,13 +353,13 @@ $pdf->cell(($largeur_page/4)-5,0,'Tu peux faiire mieux',0,0,);
 */
 
 $pdf->SetXY(154,240);
-$pdf->cell(($largeur_page/4)-5,0,utf8_decode('Fait à Lomé le 02 Mais 2024'),0,0,);
+$pdf->cell(($largeur_page/4)-5,0,ep_latin1('Fait à Lomé le 02 Mais 2024'),0,0,);
 $pdf->SetXY(152,244);
 $pdf->cell(($largeur_page/4)-5,0,'LE DIRECTEUR DES ETUDES',0,0,);
 
 $pdf->SetFont('Arial','',11);
 $pdf->SetXY(152,262);
-$pdf->cell(($largeur_page/4)-5,0,utf8_decode('BALOUKI Akpélousin'),0,0,);
+$pdf->cell(($largeur_page/4)-5,0,ep_latin1('BALOUKI Akpélousin'),0,0,);
 
 
 $pdf->Output('I', 'tableau_resultats.pdf');

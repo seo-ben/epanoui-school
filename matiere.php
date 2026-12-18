@@ -1,10 +1,7 @@
 <?php 
 session_start();
 require_once('./function_call.php');
-
-if (!$_SESSION['user_id'] && !$_SESSION['user_type']) {
-    header('location: ./');
-}
+require_once('./session.php');
 
 $response = ['success' => false, 'message' => 'Verifier les champs'];
 
@@ -13,11 +10,13 @@ $stmt = $con->prepare("SELECT * FROM categories_matieres");
 $stmt->execute();
 $all_categorie = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Get classes with their corresponding levels
+// Get classes for active year
 $stmt = $con->prepare("
     SELECT c.id, c.nom, n.id as niveau_id, n.type_niveau 
     FROM niveau_classes c 
     JOIN nivaux n ON c.niveau_id = n.id
+    WHERE c.annee_id = (SELECT id FROM annees_scolaires WHERE statut = 1 LIMIT 1)
+    ORDER BY c.id ASC
 ");
 $stmt->execute();
 $all_classes = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -61,162 +60,136 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit;
     }
 }
+$page_title = 'Ajouter une matière';
+ob_start();
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<div class="d-flex align-center justify-between mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold mb-1" style="font-size: 1.5rem;">Ajouter une matière</h2>
+        <p class="text-muted mb-0" style="font-size: 0.9rem;">Associez une matière et son coefficient à un niveau de classe.</p>
+    </div>
+    <a href="./matieres.php" class="btn-ep btn-ep-outline">
+        <i class="fa fa-list"></i> Voir les matières
+    </a>
+</div>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>EPANOUI</title>
-    <?php require_once('./link.php') ?>
-</head>
+<div id="matiereAlert" class="d-none mb-3"></div>
 
-<body>
-    <?php require_once('./navbar-sidebar.php') ?>
-
-    <div class="content-body">
-        <div class="container-fluid">
+<div class="card-ep">
+    <div class="card-ep-header">
+        <h5 class="card-ep-title">Nouvelle matière</h5>
+    </div>
+    <div class="card-ep-body">
+        <form id="matiereForm" method="post">
             <div class="row">
-                <div class="col-xl-12 col-xxl-12 col-sm-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title">Ajouter une matière</h5>
-                        </div>
-                        <div class="card-body">
-                            <form id="matiereForm" method="post">
-                                <div class="row">
-                                    <div class="col-lg-6 col-md-6 col-sm-12">
-                                        <div class="form-group">
-                                            <label class="form-label">Classe</label>
-                                            <select class="form-control" name="classe_id" required>
-                                                <option value="" selected disabled>Sélectionnez une classe</option>
-                                                <?php foreach ($all_classes as $classe): ?>
-                                                <option value="<?= htmlspecialchars($classe['id']) ?>"
-                                                    data-niveau="<?= htmlspecialchars($classe['type_niveau']) ?>">
-                                                    <?= htmlspecialchars($classe['nom']) ?>
-                                                </option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-6 col-md-6 col-sm-12">
-                                        <div class="form-group">
-                                            <label class="form-label">Catégorie</label>
-                                            <select name="categorie" class="form-control" required>
-                                                <option value="" selected disabled>
-                                                    Scientifiques/Litteraires/Facultatives</option>
-                                                <?php foreach($all_categorie as $categorie): ?>
-                                                <option value="<?= htmlspecialchars($categorie['id']) ?>">
-                                                    <?= htmlspecialchars($categorie['nom']) ?>
-                                                </option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row mt-3">
-                                    <div class="col-lg-9 col-md-8">
-                                        <div class="form-group ">
-                                            <label class="form-label">Matière</label>
-                                            <select class="form-control multi-select" style="height: 50px;" name="nom_matiere" required>
-                                                <option selected disabled> Select</option>
-                                                <option value="Mathematiques">Mathématique</option>
-                                                <option value="Physique-Chimie">Physique-Chimie</option>
-                                                <option value="PCT">PCT</option>
-                                                <option value="SVT">SVT</option>
-                                                <option value="Francais">Français</option>
-                                                <option value="L.V 1 : Anglais">L.V 1 : Anglais</option>
-                                                <option value="L.V 2 : Allemand">L.V 2 : Allemand</option>
-                                                <option value="Philosophie">Philosophie</option>
-                                                <option value="Histoire-Géographie">Histoire-Géographie</option>
-                                                <option value="ECM">ECM</option>
-                                                <option value="Espagnol">Espagnol</option>
-                                                <option value="Allemand">Allemand</option>
-                                                <option value="Anglais">Anglais</option>
-                                                <option value="EPS">EPS</option>
-                                                <option value="DES">DES</option>
-                                                <option value="MUS">MUS</option>
-                                                <option value="EWE">EWE</option>
-                                                <option value="ARABE">ARABE</option>
-                                                <option value="AGRICULTURE">AGRICULTURE</option>
-                                                <option value="Informatique">Informatique</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-3 col-md-4">
-                                        <div class="form-group">
-                                            <label class="form-label">Coefficient</label>
-                                            <input type="number" class="form-control" name="coef" min="1" max="10"
-                                                required>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="text-center mt-4">
-                                    <button type="submit" class="btn btn-primary px-5">Enregistrer</button>
-                                </div>
-                            </form>
-                        </div>
+                <div class="col-md-6">
+                    <div class="form-ep-group">
+                        <label class="form-ep-label">Classe (Niveau)</label>
+                        <select class="form-ep-control" name="classe_id" required>
+                            <option value="" selected disabled>Sélectionnez une classe</option>
+                            <?php foreach ($all_classes as $classe): ?>
+                            <option value="<?= (int)$classe['id'] ?>" data-niveau="<?= htmlspecialchars($classe['type_niveau']) ?>">
+                                <?= htmlspecialchars($classe['nom']) ?> (<?= htmlspecialchars($classe['type_niveau']) ?>)
+                            </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-ep-group">
+                        <label class="form-ep-label">Catégorie</label>
+                        <select name="categorie" class="form-ep-control" required>
+                            <option value="" selected disabled>Scientifiques / Littéraires / Facultatives</option>
+                            <?php foreach ($all_categorie as $categorie): ?>
+                            <option value="<?= (int)$categorie['id'] ?>">
+                                <?= htmlspecialchars($categorie['nom']) ?>
+                            </option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-ep-group">
+                        <label class="form-ep-label">Matière</label>
+                        <select class="form-ep-control" name="nom_matiere" required>
+                            <option value="" selected disabled>Sélectionnez une matière</option>
+                            <option value="Mathematiques">Mathématiques</option>
+                            <option value="Physique-Chimie">Physique-Chimie</option>
+                            <option value="PCT">PCT</option>
+                            <option value="SVT">SVT</option>
+                            <option value="Francais">Français</option>
+                            <option value="L.V 1 : Anglais">L.V 1 : Anglais</option>
+                            <option value="L.V 2 : Allemand">L.V 2 : Allemand</option>
+                            <option value="Philosophie">Philosophie</option>
+                            <option value="Histoire-Géographie">Histoire-Géographie</option>
+                            <option value="ECM">ECM</option>
+                            <option value="Espagnol">Espagnol</option>
+                            <option value="Allemand">Allemand</option>
+                            <option value="Anglais">Anglais</option>
+                            <option value="EPS">EPS</option>
+                            <option value="DES">DES</option>
+                            <option value="MUS">MUS</option>
+                            <option value="EWE">EWE</option>
+                            <option value="ARABE">ARABE</option>
+                            <option value="AGRICULTURE">AGRICULTURE</option>
+                            <option value="Informatique">Informatique</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-ep-group">
+                        <label class="form-ep-label">Coefficient</label>
+                        <input type="number" class="form-ep-control" name="coef" min="1" max="10" placeholder="Ex: 3" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-2">
+                <button type="submit" class="btn-ep btn-ep-primary">
+                    <i class="fa fa-save"></i> Enregistrer
+                </button>
+            </div>
+        </form>
     </div>
+</div>
 
-    <?php require_once('./footer.php') ?>
-    <?php require_once('./scriptjs.php') ?>
+<?php
+$page_content = ob_get_clean();
+$page_scripts = '<script>
+$(document).ready(function() {
+    $("#matiereForm").on("submit", function(e) {
+        e.preventDefault();
+        var selectedClass = $("select[name=classe_id]").val();
+        var selectedCategory = $("select[name=categorie]").val();
 
-    <script>
-    $(document).ready(function() {
-        $('#matiereForm').on('submit', function(e) {
-            e.preventDefault();
-            
-            // Store the current selections before submission
-            const selectedClass = $('select[name="classe_id"]').val();
-            const selectedCategory = $('select[name="categorie"]').val();
-            const selectedSubject = $('select[name="nom_matiere"]').val();
-            const selectedCoef = $('input[name="coef"]').val();
-            
-            $.ajax({
-                type: 'POST',
-                url: '',
-                data: $(this).serialize(),
-                dataType: 'json',
-                success: function(response) {
-                    alert(response.message);
-                    if (response.success) {
-                        // Instead of resetting the whole form, just clear the subject and coefficient
-                        $('select[name="nom_matiere"]').val('');
-                        $('input[name="coef"]').val('');
-                        
-                        // Restore the class and category selections
-                        $('select[name="classe_id"]').val(selectedClass);
-                        $('select[name="categorie"]').val(selectedCategory);
-                    }
-                },
-                error: function(xhr, status, error) {
-                    alert('Erreur: ' + error);
+        $.ajax({
+            type: "POST",
+            url: "",
+            data: $(this).serialize(),
+            dataType: "json",
+            success: function(response) {
+                var alertBox = $("#matiereAlert");
+                alertBox.removeClass("d-none alert-ep alert-ep-success alert-ep-error");
+                alertBox.addClass("alert-ep " + (response.success ? "alert-ep-success" : "alert-ep-error"));
+                alertBox.html("<i class=\"fa " + (response.success ? "fa-check-circle" : "fa-exclamation-circle") + "\"></i> " + response.message);
+                if (response.success) {
+                    $("select[name=nom_matiere]").val("");
+                    $("input[name=coef]").val("");
+                    $("select[name=classe_id]").val(selectedClass);
+                    $("select[name=categorie]").val(selectedCategory);
                 }
-            });
+            },
+            error: function(xhr, status, error) {
+                var alertBox = $("#matiereAlert");
+                alertBox.removeClass("d-none").addClass("alert-ep alert-ep-error").text("Erreur: " + error);
+            }
         });
     });
-    </script>
-
-    <style>
-    .form-control {
-        border: 1px solid black;
-        height: 40px;
-    }
-
-    .form-label {
-        color: black;
-    }
-    </style>
-</body>
-
-</html>
+});
+</script>';
+require_once('./include/layout.php');
+?>

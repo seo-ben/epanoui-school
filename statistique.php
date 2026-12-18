@@ -23,191 +23,160 @@ $all_periodes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 // Séparer Trimestres et Semestres
 $trimestres = array_filter($all_periodes, function($p) { return strpos($p['nom'], 'Trimestre') !== false; });
 $semestres = array_filter($all_periodes, function($p) { return strpos($p['nom'], 'Semestre') !== false; });
-?>
+$page_title = 'Statistiques';
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Epanoui - Statistiques</title>
-    <?php require_once('./link.php'); ?>
-    
-    <style>
-        .content-body { padding: 40px 0; background: #f8f9ff; min-height: 80vh; }
-        .stats-card {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-            transition: all 0.3s ease;
-            height: 100%;
-            border: 1px solid #eee;
-        }
-        .stats-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 35px rgba(102, 115, 252, 0.1);
-            border-color: #4e5af2;
-        }
-        .stats-icon {
-            width: 80px;
-            height: 80px;
-            background: #f0f2ff;
-            color: #4e5af2;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 32px;
-            margin: 0 auto 20px;
-        }
-        .btn-stats {
-            width: 100%;
-            padding: 12px;
-            font-weight: 600;
-            border-radius: 10px;
-            margin-top: 15px;
-        }
-        .modal-content { border-radius: 20px; border: none; }
-        .periode-item {
-            padding: 15px;
-            border: 2px solid #f0f2ff;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .periode-item:hover {
-            background: #f0f2ff;
-            border-color: #4e5af2;
-            color: #4e5af2;
-        }
-        .badge-type { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
-    </style>
-</head>
-<body>
-    <?php require_once('./navbar-sidebar.php'); ?>
-
-    <div class="content-body">
-        <div class="container-fluid">
-            <div class="row justify-content-center">
-                <div class="col-md-8 text-center mb-5">
-                    <h2 class="font-weight-bold">Centre de Statistiques</h2>
-                    <p class="text-muted">Analyse des performances pour l'année <?= htmlspecialchars($annee_nom) ?></p>
-                </div>
+function renderPeriodeList($trimestres, $semestres, $mode) {
+    if (!empty($trimestres)): ?>
+        <div class="text-uppercase fw-bold small text-muted mb-2">Collège (Trimestres)</div>
+        <?php foreach ($trimestres as $p): ?>
+            <div class="periode-item" onclick="viewStats(<?= (int)$p['id'] ?>, '<?= $mode ?>')">
+                <span class="fw-semibold"><?= htmlspecialchars(str_replace('Semestre', 'Trimestre', $p['nom'])) ?></span>
+                <i class="fa fa-arrow-right"></i>
             </div>
+        <?php endforeach; ?>
+    <?php endif;
 
-            <div class="row justify-content-center">
-                <!-- Statistiques Globales -->
-                <div class="col-md-4 mb-4">
-                    <div class="stats-card">
-                        <div class="stats-icon">
-                            <i class="la la-chart-bar"></i>
-                        </div>
-                        <h3>Globales</h3>
-                        <p class="text-muted">Tableau récapitulatif G/F/T de toutes les classes.</p>
-                        <button type="button" class="btn btn-outline-primary btn-stats" data-toggle="modal" data-target="#globalModal">
-                            Consulter les classements
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Statistiques par Période -->
-                <div class="col-md-4 mb-4">
-                    <div class="stats-card">
-                        <div class="stats-icon">
-                            <i class="la la-calendar-check"></i>
-                        </div>
-                        <h3>Par Période</h3>
-                        <p class="text-muted">Résultats détaillés par matière pour chaque classe.</p>
-                        <button type="button" class="btn btn-primary btn-stats" data-toggle="modal" data-target="#periodeModal">
-                            Choisir une période
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Sélection Période (Détaillées) -->
-    <div class="modal fade" id="periodeModal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title font-weight-bold">Statistiques Détaillées</h5>
-                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
-                </div>
-                <div class="modal-body">
-                    <p class="text-muted small mb-4">Choisissez la période (Trimestre/Semestre) pour les rapports détaillés par matière.</p>
-                    <?php renderPeriodeList($trimestres, $semestres, 'detail'); ?>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Sélection Période (Globales) -->
-    <div class="modal fade" id="globalModal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title font-weight-bold">Statistiques Globales</h5>
-                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
-                </div>
-                <div class="modal-body">
-                    <p class="text-muted small mb-4">Choisissez la période pour afficher le tableau récapitulatif global (Admis/Recalés).</p>
-                    <?php renderPeriodeList($trimestres, $semestres, 'global'); ?>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <?php 
-    function renderPeriodeList($trimestres, $semestres, $mode) {
-        if(!empty($trimestres)): ?>
-            <label class="text-uppercase font-weight-bold small text-muted">Collège (Trimestres)</label>
-            <?php foreach($trimestres as $p): ?>
-                <div class="periode-item" onclick="viewStats(<?= $p['id'] ?>, '<?= $mode ?>')">
-                    <span><?= htmlspecialchars($p['nom']) ?></span>
-                    <i class="la la-arrow-right"></i>
+    if (!empty($semestres)): ?>
+        <div class="mt-3">
+            <div class="text-uppercase fw-bold small text-muted mb-2">Lycée (Semestres)</div>
+            <?php foreach ($semestres as $p): ?>
+                <div class="periode-item" onclick="viewStats(<?= (int)$p['id'] ?>, '<?= $mode ?>')">
+                    <span class="fw-semibold"><?= htmlspecialchars($p['nom']) ?></span>
+                    <i class="fa fa-arrow-right"></i>
                 </div>
             <?php endforeach; ?>
-        <?php endif;
+        </div>
+    <?php endif;
+}
 
-        if(!empty($semestres)): ?>
-            <div class="mt-4">
-                <label class="text-uppercase font-weight-bold small text-muted">Lycée (Semestres)</label>
-                <?php foreach($semestres as $p): ?>
-                    <div class="periode-item" onclick="viewStats(<?= $p['id'] ?>, '<?= $mode ?>')">
-                        <span><?= htmlspecialchars($p['nom']) ?></span>
-                        <i class="la la-arrow-right"></i>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        <?php endif;
+ob_start();
+?>
+
+<style>
+    .stats-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: var(--ep-shadow);
+        transition: var(--ep-transition);
+        height: 100%;
+        border: 1px solid var(--ep-border);
     }
-    ?>
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--ep-shadow-lg);
+        border-color: var(--ep-primary);
+    }
+    .stats-icon {
+        width: 76px;
+        height: 76px;
+        background: #eef2ff;
+        color: var(--ep-primary);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 1.25rem;
+    }
+    .periode-item {
+        padding: 0.9rem 1.1rem;
+        border: 1px solid var(--ep-border);
+        border-radius: 12px;
+        margin-bottom: 0.65rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .periode-item:hover {
+        background: #eef2ff;
+        border-color: var(--ep-primary);
+        color: var(--ep-primary);
+    }
+</style>
 
-    <?php require_once('./footer.php'); ?>
-    <?php require_once('./scriptjs.php'); ?>
+<div class="text-center mb-5">
+    <h2 class="fw-bold mb-1" style="font-size: 1.75rem;">Centre de Statistiques</h2>
+    <p class="text-muted mb-0">Analyse des performances pour l'année <?= htmlspecialchars($annee_nom) ?></p>
+</div>
 
-    <script>
-        function viewStats(id, mode) {
-            let anneeId = "<?= $annee_id ?>";
-            let url = "";
-            
-            if(mode === 'detail') {
-                // Determine if it's a semester or trimester based on name (or just pass both for safety)
-                url = "./src/statistique.php?annee_id=" + anneeId + "&periode_id=" + id;
-            } else {
-                url = "./src/statistiqueclasse.php?annee_id=" + anneeId + "&periode_id=" + id;
-            }
-            
-            window.location.href = url;
-        }
-    </script>
-</body>
-</html>
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4 mb-4">
+        <div class="stats-card d-flex flex-column justify-content-between">
+            <div>
+                <div class="stats-icon">
+                    <i class="fa fa-chart-bar"></i>
+                </div>
+                <h3 class="fw-bold mb-2">Globales</h3>
+                <p class="text-muted mb-4">Tableau récapitulatif G/F/T de toutes les classes.</p>
+            </div>
+            <button type="button" class="btn-ep btn-ep-outline w-100" data-bs-toggle="modal" data-bs-target="#globalModal">
+                Consulter les classements
+            </button>
+        </div>
+    </div>
+
+    <div class="col-md-5 col-lg-4 mb-4">
+        <div class="stats-card d-flex flex-column justify-content-between">
+            <div>
+                <div class="stats-icon">
+                    <i class="fa fa-calendar-check"></i>
+                </div>
+                <h3 class="fw-bold mb-2">Par Période</h3>
+                <p class="text-muted mb-4">Résultats détaillés par matière pour chaque classe.</p>
+            </div>
+            <button type="button" class="btn-ep btn-ep-primary w-100" data-bs-toggle="modal" data-bs-target="#periodeModal">
+                Choisir une période
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sélection Période (Détaillées) -->
+<div class="modal fade" id="periodeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--ep-radius-lg); border: none;">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Statistiques Détaillées</h5>
+                <button type="button" class="close" data-bs-dismiss="modal" style="border:none; background:none; font-size:1.4rem;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small mb-3">Choisissez la période pour les rapports détaillés par matière.</p>
+                <?php renderPeriodeList($trimestres, $semestres, 'detail'); ?>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sélection Période (Globales) -->
+<div class="modal fade" id="globalModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--ep-radius-lg); border: none;">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Statistiques Globales</h5>
+                <button type="button" class="close" data-bs-dismiss="modal" style="border:none; background:none; font-size:1.4rem;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small mb-3">Choisissez la période pour afficher le tableau récapitulatif global (Admis/Recalés).</p>
+                <?php renderPeriodeList($trimestres, $semestres, 'global'); ?>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php
+$page_content = ob_get_clean();
+$page_scripts = '<script>
+function viewStats(id, mode) {
+    var anneeId = "' . (int)$annee_id . '";
+    var url = mode === "detail"
+        ? "./src/statistique.php?annee_id=" + anneeId + "&periode_id=" + id
+        : "./src/statistiqueclasse.php?annee_id=" + anneeId + "&periode_id=" + id;
+    window.location.href = url;
+}
+</script>';
+require_once('./include/layout.php');
+?>

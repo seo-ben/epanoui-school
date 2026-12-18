@@ -20,8 +20,14 @@ try {
         exit(json_encode(['success' => false, 'error' => 'Classe not found']));
     }
 
-    // Récupérer les périodes pour ce niveau
-    $stmt_periodes = $con->prepare("SELECT id, nom, active FROM periodes WHERE niveau = ? ORDER BY id");
+    // Récupérer les périodes de l'année active pour ce niveau
+    $stmt_periodes = $con->prepare("
+        SELECT id, REPLACE(nom, 'Semestre', 'Trimestre') AS nom, active
+        FROM periodes
+        WHERE niveau = ?
+          AND annee_scolaire_id = (SELECT id FROM annees_scolaires WHERE statut = 1 LIMIT 1)
+        ORDER BY id
+    ");
     $stmt_periodes->execute([$classe['niveau_id']]);
     $periodes = $stmt_periodes->fetchAll(PDO::FETCH_ASSOC);
 

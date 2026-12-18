@@ -9,10 +9,10 @@
         // var_dump($resultat);
         $pdf->SetFont('Arial','',13);
         $pdf->SetXY(83,257);
-        $pdf->cell(($largeur_page/4)-5,8,'Travail '.utf8_decode($resultat['mention']),0,0,);
+        $pdf->cell(($largeur_page/4)-5,8,'Travail '.ep_latin1($resultat['mention']),0,0,);
         $pdf->SetFont('Arial','',8);
         $pdf->SetXY(87,263);
-        $pdf->cell(($largeur_page/4)-5,8,utf8_decode($resultats['prenom']),0,0,);
+        $pdf->cell(($largeur_page/4)-5,8,ep_latin1($resultats['prenom']),0,0,);
 
         if($resultat['mention'] == "Passable"){
             $pdf->SetFont('Arial','',10);
@@ -22,11 +22,11 @@
         }elseif ($resultat['mention'] == "Insuffisant") {
             $pdf->SetFont('Arial','',10);
             $pdf->SetXY(86,273);
-            $pdf->cell(($largeur_page/4)-5,0,utf8_decode('Redouble d\'éffort'),0,0);
+            $pdf->cell(($largeur_page/4)-5,0,ep_latin1('Redouble d\'éffort'),0,0);
         }elseif ($resultat['mention'] == "Assez Bien"){
             $pdf->SetFont('Arial','',10);
             $pdf->SetXY(86,273);
-            $pdf->cell(($largeur_page/4)-5,0,utf8_decode('Redouble d\'éffort'),0,0);
+            $pdf->cell(($largeur_page/4)-5,0,ep_latin1('Redouble d\'éffort'),0,0);
         }elseif (($resultat['mention'] == "Bien") OR ($resultat['mention'] == ("Très Bien")) OR ($resultat['mention'] == "Excellent")){
             $pdf->SetFont('Arial','',10);
             $pdf->SetXY(86,273);
@@ -50,7 +50,7 @@
                 $pdf->SetTextColor(255, 0, 0); // Rouge
                 $pdf->SetFont('Arial', 'B', 12);
                 $pdf->SetXY(140, 220);
-                $pdf->Cell(60, 10, utf8_decode('PASSE EN CLASSE SUPÉRIEURE'), 0, 0, 'C');
+                $pdf->Cell(60, 10, ep_latin1('PASSE EN CLASSE SUPÉRIEURE'), 0, 0, 'C');
                 $pdf->SetTextColor(0, 0, 0); // Remettre la couleur en noir
             }
         }

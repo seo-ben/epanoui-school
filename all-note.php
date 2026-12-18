@@ -21,10 +21,9 @@ ini_set('display_errors', 1);
             throw new Exception("Aucune année scolaire active trouvée");
         }
 
-        // Get initial data for classes and periods
+        // Get initial data for classes (active school year only) and periods
         $ecole_id = $_SESSION['ecole_id'] ?? 1;
-        $sql_classe = "SELECT id, nom, niveau_classe_id FROM classes WHERE ecole_id = ? ORDER BY niveau_classe_id";
-        $sql_periodes = "SELECT id, nom FROM periodes ORDER BY id";
+        $sql_classe = "SELECT id, nom, niveau_id, niveau_classe_id FROM classes WHERE ecole_id = ? AND annee_id = ? ORDER BY niveau_classe_id, nom";
 
         // Get selected values from GET parameters with proper validation
         $classe_id = filter_input(INPUT_GET, 'classe_id', FILTER_VALIDATE_INT);
@@ -33,12 +32,29 @@ ini_set('display_errors', 1);
 
         // Prepare and execute queries for dropdowns
         $stmt_classe = $con->prepare($sql_classe);
-        $stmt_classe->execute([$ecole_id]);
+        $stmt_classe->execute([$ecole_id, $annees['id']]);
         $classes = $stmt_classe->fetchAll(PDO::FETCH_ASSOC);
 
-        $stmt_periodes = $con->prepare($sql_periodes);
-        $stmt_periodes->execute();
-        $periodes = $stmt_periodes->fetchAll(PDO::FETCH_ASSOC);
+        $periodes = [];
+        if ($classe_id) {
+            $selected_niveau_id = null;
+            foreach ($classes as $c) {
+                if ((int)$c['id'] === (int)$classe_id) {
+                    $selected_niveau_id = $c['niveau_id'];
+                    break;
+                }
+            }
+            if ($selected_niveau_id) {
+                $stmt_periodes = $con->prepare("
+                    SELECT id, REPLACE(nom, 'Semestre', 'Trimestre') AS nom
+                    FROM periodes
+                    WHERE niveau = ? AND annee_scolaire_id = ?
+                    ORDER BY id
+                ");
+                $stmt_periodes->execute([$selected_niveau_id, $annees['id']]);
+                $periodes = $stmt_periodes->fetchAll(PDO::FETCH_ASSOC);
+            }
+        }
 
         // Get student grades if all parameters are set and valid
         if (isset($_GET['afficher']) && $classe_id && $matiere_id && $periode_id) {
@@ -143,7 +159,7 @@ ini_set('display_errors', 1);
                                         <div class="form-group">
                                             <label for="periode">Période</label>
                                             <select name="periode_id" id="periode" class="form-control" required>
-                                                <option value="">Sélectionner une période</option>
+                                                <option value=""><?= $classe_id ? 'Sélectionner une période' : 'Sélectionner une classe d\'abord' ?></option>
                                                 <?php foreach ($periodes as $periode): ?>
                                                     <option value="<?= $periode['id'] ?>"
                                                             <?= $periode_id == $periode['id'] ? 'selected' : '' ?>>
@@ -222,6 +238,7 @@ ini_set('display_errors', 1);
     document.addEventListener('DOMContentLoaded', function() {
         const classeSelect = document.getElementById('classe');
         const matiereSelect = document.getElementById('matiere');
+        const periodeSelect = document.getElementById('periode');
         const gradeForm = document.getElementById('gradeForm');
         
         // Initialize DataTable if it exists
@@ -278,14 +295,54 @@ ini_set('display_errors', 1);
             }
         }
 
+        // Function to update periods dropdown
+        async function updatePeriodes(classeId) {
+            if (!classeId) {
+                periodeSelect.innerHTML = '<option value="">Sélectionner une classe d\'abord</option>';
+                periodeSelect.disabled = true;
+                return;
+            }
+
+            try {
+                periodeSelect.disabled = true;
+                const response = await fetch(`get_periodes.php?classe_id=${encodeURIComponent(classeId)}`);
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Erreur serveur');
+
+                periodeSelect.innerHTML = '<option value="">Sélectionner une période</option>';
+                if (data.success && Array.isArray(data.periodes)) {
+                    data.periodes.forEach(p => {
+                        const option = new Option(p.nom, p.id);
+                        periodeSelect.add(option);
+                    });
+                    const previousPeriode = <?= json_encode($periode_id) ?>;
+                    if (previousPeriode) {
+                        periodeSelect.value = previousPeriode;
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                periodeSelect.innerHTML = '<option value="">Erreur de chargement</option>';
+            } finally {
+                periodeSelect.disabled = false;
+            }
+        }
+
         // Event listeners
         classeSelect.addEventListener('change', function() {
             updateMatieres(this.value);
+            updatePeriodes(this.value);
         });
 
-        // Initialize subjects if class is selected
+        // Initialize subjects and periods if class is selected
         if (classeSelect.value) {
             updateMatieres(classeSelect.value);
+            if (periodeSelect.options.length <= 1) {
+                updatePeriodes(classeSelect.value);
+            }
+        } else {
+            matiereSelect.disabled = true;
+            periodeSelect.disabled = true;
         }
     });
     </script>

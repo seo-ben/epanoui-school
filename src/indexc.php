@@ -69,14 +69,14 @@ $pdf->SetXY(144,2);
 $pdf->SetFont('Arial','',8);
 $pdf->cell($w,20,'REPUBLIQUE TOGOLAISE',0,1, '');
 $pdf->SetXY(143.8,5.8);
-$pdf->cell($w,20,utf8_decode('TRAVAIL-LIBERTE-PATRIE'),0,1, '');
+$pdf->cell($w,20,ep_latin1('TRAVAIL-LIBERTE-PATRIE'),0,1, '');
 
 $pdf->SetDrawColor(0, 0, 0);
 $pdf->RoundedRect(143, 19, 40, 16, 2, 'D');
 $pdf->SetXY(145,13);
 $pdf->cell($w,20,'Classe:',0,1, '');
 $pdf->SetXY(155,13);
-$pdf->cell($w,20,utf8_decode('2ndeA4'),0,1, '');
+$pdf->cell($w,20,ep_latin1('2ndeA4'),0,1, '');
 
 $pdf->SetXY(145,17);
 $pdf->cell($w,20,'Effectif:',0,1, '');
@@ -84,7 +84,7 @@ $pdf->SetXY(155,17);
 $pdf->cell($w,20,'40',0,1, '');
 
 $pdf->SetXY(145,21);
-$pdf->cell($w,20,utf8_decode('Année scolaire:'),0,1, '');
+$pdf->cell($w,20,ep_latin1('Année scolaire:'),0,1, '');
 $pdf->SetXY(166,21);
 $pdf->cell($w,20,'2023-2024',0,1, '');
 
@@ -101,34 +101,34 @@ $pdf->RoundedRect(10, 44,$width-20, 6 , 2, 'FD');
 
 $pdf->SetFont('Arial','B',14);
 $pdf->setX(40);
-$pdf->cell($w,13,utf8_decode('RELEVET DE NOTES DU DEUXIEME TRIMETRE'),0,1, '');
+$pdf->cell($w,13,ep_latin1('RELEVET DE NOTES DU DEUXIEME TRIMETRE'),0,1, '');
 
 $pdf->SetFont('Arial','B',8);
 $pdf->RoundedRect(10, 53,$width-20, 12, 2, 'D');
 $pdf->SetXY(15,47);
-$pdf->cell($w,20,utf8_decode('Nom et Prénom :'),0,1, '');
+$pdf->cell($w,20,ep_latin1('Nom et Prénom :'),0,1, '');
 $pdf->SetXY(50,47);
-$pdf->cell($w,20,utf8_decode('TOURE '),0,1, '');
+$pdf->cell($w,20,ep_latin1('TOURE '),0,1, '');
 $pdf->SetFont('Arial','',8);
 $pdf->SetXY(67,47);
-$pdf->cell($w,20,utf8_decode('Bassira'),0,1, '');
+$pdf->cell($w,20,ep_latin1('Bassira'),0,1, '');
 $pdf->SetFont('Arial','B',8);
 $pdf->SetXY(15,52);
-$pdf->cell($w,20,utf8_decode('Date de naissance :'),0,1, '');
+$pdf->cell($w,20,ep_latin1('Date de naissance :'),0,1, '');
 $pdf->SetFont('Arial','',8);
 $pdf->SetXY(50,52);
-$pdf->cell($w,20,utf8_decode('27/12/2008'),0,1, '');
+$pdf->cell($w,20,ep_latin1('27/12/2008'),0,1, '');
 $pdf->SetFont('Arial','B',8);
 $pdf->SetXY(120,52);
-$pdf->cell($w,20,utf8_decode('Statut:'),0,1, '');
+$pdf->cell($w,20,ep_latin1('Statut:'),0,1, '');
 $pdf->SetFont('Arial','',8);
 $pdf->SetXY(140,52);
-$pdf->cell($w,20,utf8_decode('Nouveau'),0,1, '');
+$pdf->cell($w,20,ep_latin1('Nouveau'),0,1, '');
 
 $pdf->RoundedRect(10, 67,$width-20, 6, 2, 'D');
 $pdf->SetFont('Arial','B',14);
 $pdf->setX(63);
-$pdf->cell($w,-3,utf8_decode('MATIERES SCIENTIFIQUES'),0,1, '');
+$pdf->cell($w,-3,ep_latin1('MATIERES SCIENTIFIQUES'),0,1, '');
 
 
 $pdf->SetY(74);
@@ -185,7 +185,7 @@ $pdf->setY(79);
 // Dessiner les colonnes principales
 $pdf->SetFont('Arial', 'B', 6.5);
 foreach ($header_main as $colIndex => $colTitle) {
-    $pdf->Cell($w_main[$colIndex], 7, utf8_decode($colTitle), 1, 0, 'C', true);
+    $pdf->Cell($w_main[$colIndex], 7, ep_latin1($colTitle), 1, 0, 'C', true);
 }
 $pdf->Ln();
 
@@ -204,9 +204,9 @@ $total_note_def = 0;
 foreach ($data as $row) {
     foreach ($row as $colIndex => $cellValue) {
         if ($colIndex === 0) {
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($cellValue), 1, 0, 'L');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($cellValue), 1, 0, 'L');
         } else {
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($cellValue), 1, 0, 'C');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($cellValue), 1, 0, 'C');
         }
 
         if ($colIndex == 7) {
@@ -263,7 +263,7 @@ $pdf->Cell($w_main[4], 5, sprintf('%.2f', $total_moy_20), 1, 0, 'C');
 $pdf->Cell($w_main[5], 5, sprintf('%.2f', $total_moy_coef), 1, 0, 'C');
 
 // Combinaison des colonnes Appréciation et Signature avec le texte
-$pdf->Cell(($w_main[7] + $w_main[8]) -4.7, 5, utf8_decode('Moy. des Matières scientifiques'), 1, 0, 'C');
+$pdf->Cell(($w_main[7] + $w_main[8]) -4.7, 5, ep_latin1('Moy. des Matières scientifiques'), 1, 0, 'C');
 
 
 // SIGNATURE (avec la moyenne générale)
@@ -274,7 +274,7 @@ $pdf->Ln();
 $pdf->RoundedRect(10, 107,$width-21, 6, 2, 'D');
 $pdf->SetFont('Arial','B',13);
 $pdf->setX(65);
-$pdf->cell($w,8,utf8_decode('MATIERES LITTERAIRES'),0,1, '');
+$pdf->cell($w,8,ep_latin1('MATIERES LITTERAIRES'),0,1, '');
 $pdf->SetY(114);
 
 
@@ -298,9 +298,9 @@ foreach ($data_li as $row) {
             $parts = explode('(', $cellValue);
             $matiere = $parts[0];
             $enseignant = isset($parts[1]) ? '(' . $parts[1] : '';
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($matiere), 1, 0, 'L');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($matiere), 1, 0, 'L');
         } else {
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($cellValue), 1, 0, 'C');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($cellValue), 1, 0, 'C');
         }
 
         if ($colIndex == 4) {
@@ -360,7 +360,7 @@ $pdf->Cell($w_main[4], 5, sprintf('%.2f', $total_moy_20_li), 1, 0, 'C');
 $pdf->Cell($w_main[5], 5, sprintf('%.2f', $total_moy_coef_li), 1, 0, 'C');
 
 // Combinaison des colonnes Appréciation et NOM DU PROF
-$pdf->Cell($w_main[6] + $w_main[8], 5, utf8_decode('Moy. des Matières littéraires'), 1, 0, 'C');
+$pdf->Cell($w_main[6] + $w_main[8], 5, ep_latin1('Moy. des Matières littéraires'), 1, 0, 'C');
 
 // SIGNATURE (avec la moyenne générale)
 $pdf->Cell($w_main[8], 5, sprintf('%.2f', $moyenne_generale_li), 1, 0, 'C');
@@ -371,7 +371,7 @@ $pdf->Ln();
 $pdf->RoundedRect(10, 150,$width-21, 6, 2, 'D');
 $pdf->SetFont('Arial','B',15);
 $pdf->setX(57);
-$pdf->cell($w,9,utf8_decode('MATIERES FACULTATIVES'),0,1, '');
+$pdf->cell($w,9,ep_latin1('MATIERES FACULTATIVES'),0,1, '');
 $pdf->SetY(157);
 
 $pdf->SetFillColor(220, 220, 220);
@@ -390,7 +390,7 @@ $header_f = [
 // Dessiner les colonnes principales
 $pdf->SetFont('Arial', 'B', 6.5);
 foreach ($header_f as $colIndex => $colTitle) {
-    $pdf->Cell($w_main[$colIndex], 7, utf8_decode($colTitle), 1, 0, 'C', true);
+    $pdf->Cell($w_main[$colIndex], 7, ep_latin1($colTitle), 1, 0, 'C', true);
 }
 $pdf->Ln();
 
@@ -407,9 +407,9 @@ foreach ($data_f as $row) {
             $parts = explode('(', $cellValue);
             $matiere = $parts[0];
             $enseignant = isset($parts[1]) ? '(' . $parts[1] : '';
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($matiere), 1, 0, 'L');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($matiere), 1, 0, 'L');
         } else {
-            $pdf->Cell($w_main[$colIndex], 5, utf8_decode($cellValue), 1, 0, 'C');
+            $pdf->Cell($w_main[$colIndex], 5, ep_latin1($cellValue), 1, 0, 'C');
         }
 
         if ($colIndex == 4) {
@@ -526,7 +526,7 @@ $pdf->SetFillColor(220, 220, 220);
 $pdf->Cell($w_main[5], 5, '5eme', 1, 0, 'C');
 $pdf->setFont('Arial','B',7);
 $pdf->SetFillColor(220, 220, 220);
-$pdf->Cell($w_main[6] ,5, utf8_decode('ont composé'), 1, 0, 'C',true);
+$pdf->Cell($w_main[6] ,5, ep_latin1('ont composé'), 1, 0, 'C',true);
 $pdf->setFont('Arial','',5);
 $pdf->Cell($w_main[7], 5, '7', 1, 0, 'C');
 $pdf->SetFillColor(220, 220, 220);
@@ -601,7 +601,7 @@ $pdf->Cell($w_main[1], 5, 'non', 1, 0, 'C');
 $pdf->Ln();
 $pdf->SetFont('Arial', 'B', 6);
 $pdf->SetFillColor(220, 220, 220);
-$pdf->Cell($w_main[0], 5, utf8_decode('Blâme'), 1, 0, 'L', true);
+$pdf->Cell($w_main[0], 5, ep_latin1('Blâme'), 1, 0, 'L', true);
 $pdf->SetFillColor(255, 255, 255);
 $pdf->Cell($w_main[1], 5, 'Non', 1, 0, 'C');
 
@@ -609,11 +609,11 @@ $pdf->SetFillColor(255, 255, 255);
 
 $pdf->SetXY(80,205.5);
 $pdf->SetFont('Arial', 'B', 6);
-$pdf->Cell($w, 5, utf8_decode('Moyenne Génerale en lettre'), 0, 0, '', );
+$pdf->Cell($w, 5, ep_latin1('Moyenne Génerale en lettre'), 0, 0, '', );
 $pdf->line(81,209,109,209);
 $pdf->SetXY(76,210.5);
 $pdf->SetFont('Arial', 'B', 8);
-$pdf->Cell($w, 5, utf8_decode('Moyenne Génerale en lettre'), 0, 0, '', );
+$pdf->Cell($w, 5, ep_latin1('Moyenne Génerale en lettre'), 0, 0, '', );
 
 $pdf->SetFont('Arial', 'B', 7);
 $pdf->SetXY(83,220);
@@ -634,13 +634,13 @@ $pdf->SetXY(86,245);
 $pdf->cell(($largeur_page/4)-5,0,'Tu peux faiire mieux',0,0,);
 
 $pdf->SetXY(154,229);
-$pdf->cell(($largeur_page/4)-5,0,utf8_decode('Fait à Lomé le 02 Mais 2024'),0,0,);
+$pdf->cell(($largeur_page/4)-5,0,ep_latin1('Fait à Lomé le 02 Mais 2024'),0,0,);
 $pdf->SetXY(152,224);
 $pdf->cell(($largeur_page/4)-5,0,'LE DIRECTEUR DES ETUDES',0,0,);
 
 $pdf->SetFont('Arial','',11);
 $pdf->SetXY(152,246);
-$pdf->cell(($largeur_page/4)-5,0,utf8_decode('BALOUKI Akpélousin'),0,0,);
+$pdf->cell(($largeur_page/4)-5,0,ep_latin1('BALOUKI Akpélousin'),0,0,);
 
 
 $pdf->Output('I','document.pdf');
@@ -675,7 +675,7 @@ $pdf->Output('I','document.pdf');
 // $pdf->Cell($w_main[2]+$w_main[3]+$w_main[4]+$w_main[5], 5, '', 1, 0, 'C');
 
 // // Combinaison des colonnes Appréciation et NOM DU PROF
-// $pdf->Cell($w_main[6] + $w_main[8], 5, utf8_decode('Moy. des Matières facultatif'), 1, 0, 'C');
+// $pdf->Cell($w_main[6] + $w_main[8], 5, ep_latin1('Moy. des Matières facultatif'), 1, 0, 'C');
 
 // // SIGNATURE (avec la moyenne générale)
 // $pdf->Cell($w_main[8], 5, sprintf('%.2f', $moyenne_generale_f), 1, 0, 'C');
@@ -788,13 +788,13 @@ $pdf->Output('I','document.pdf');
 // $pdf->setFont('Arial','B',7);
 // $pdf->SetFillColor(220, 220, 220);
 // if($bulletin['rang'] == 1){
-//     $pdf->Cell($w_main[5], 5, utf8_decode($bulletin['rang'].'ère'), 1, 0, 'C');
+//     $pdf->Cell($w_main[5], 5, ep_latin1($bulletin['rang'].'ère'), 1, 0, 'C');
 // }else{
-//     $pdf->Cell($w_main[5], 5, utf8_decode($bulletin['rang'].'ème'), 1, 0, 'C');
+//     $pdf->Cell($w_main[5], 5, ep_latin1($bulletin['rang'].'ème'), 1, 0, 'C');
 // }
 // $pdf->setFont('Arial','B',7);
 // $pdf->SetFillColor(220, 220, 220);
-// $pdf->Cell($w_main[6] ,5, utf8_decode('ont composé'), 1, 0, 'C',true);
+// $pdf->Cell($w_main[6] ,5, ep_latin1('ont composé'), 1, 0, 'C',true);
 // $pdf->setFont('Arial','',5);
 // $pdf->Cell($w_main[7], 5, $bulletin['total_eleves'], 1, 0, 'C');
 // $pdf->SetFillColor(220, 220, 220);
@@ -869,7 +869,7 @@ $pdf->Output('I','document.pdf');
 // $pdf->Ln();
 // $pdf->SetFont('Arial', 'B', 6);
 // $pdf->SetFillColor(220, 220, 220);
-// $pdf->Cell($w_main[0], 5, utf8_decode('Blâme'), 1, 0, 'L', true);
+// $pdf->Cell($w_main[0], 5, ep_latin1('Blâme'), 1, 0, 'L', true);
 // $pdf->SetFillColor(255, 255, 255);
 // $pdf->Cell($w_main[1], 5, 'Non', 1, 0, 'C');
 
@@ -877,11 +877,11 @@ $pdf->Output('I','document.pdf');
 
 // $pdf->SetXY(80,216.5);
 // $pdf->SetFont('Arial', 'B', 6);
-// $pdf->Cell($w, 5, utf8_decode('Moyenne Génerale en lettre'), 0, 0, '', );
+// $pdf->Cell($w, 5, ep_latin1('Moyenne Génerale en lettre'), 0, 0, '', );
 // $pdf->line(81,220,109,220);
 // $pdf->SetXY(76,223.5);
 // $pdf->SetFont('Arial', 'B', 8);
-// $pdf->Cell($w, 5, utf8_decode('Moyenne Génerale en lettre'), 0, 0, '', );
+// $pdf->Cell($w, 5, ep_latin1('Moyenne Génerale en lettre'), 0, 0, '', );
 
 // $pdf->SetFont('Arial', 'B', 7);
 // $pdf->SetXY(83,236);
@@ -925,13 +925,13 @@ $pdf->Output('I','document.pdf');
 // $pdf->SetFont('Arial','',8);
 
 // $pdf->SetXY(152,245);
-// $pdf->cell(($largeur_page/4)-5,0,utf8_decode('Fait à Lomé le 02 Mais 2024'),0,0,);
+// $pdf->cell(($largeur_page/4)-5,0,ep_latin1('Fait à Lomé le 02 Mais 2024'),0,0,);
 // $pdf->SetXY(152,240);
 // $pdf->cell(($largeur_page/4)-5,0,'LE DIRECTEUR DES ETUDES',0,0,);
 
 // $pdf->SetFont('Arial','',11);
 // $pdf->SetXY(152,262);
-// $pdf->cell(($largeur_page/4)-5,0,utf8_decode('BALOUKI Akpélousin'),0,0,);
+// $pdf->cell(($largeur_page/4)-5,0,ep_latin1('BALOUKI Akpélousin'),0,0,);
 
 
 

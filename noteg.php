@@ -301,7 +301,13 @@ if ($classe_id) {
     $stmt->execute([$classe_id]);
     $c_info = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($c_info) {
-        $stmt_p = $con->prepare("SELECT id, nom, active FROM periodes WHERE niveau = ? ORDER BY id");
+        $stmt_p = $con->prepare("
+            SELECT id, REPLACE(nom, 'Semestre', 'Trimestre') as nom, niveau, active
+            FROM periodes
+            WHERE niveau = ?
+              AND annee_scolaire_id = (SELECT id FROM annees_scolaires WHERE statut = 1 LIMIT 1)
+            ORDER BY id
+        ");
         $stmt_p->execute([$c_info['niveau_id']]);
         $semesters = $stmt_p->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -378,8 +384,8 @@ if (isset($_POST['enregistrer_note'])) {
                                     <option value="">Choisir la période</option>
                                     <?php foreach ($semesters as $semester): ?>
                                         <option value="<?= $semester['id'] ?>" 
-                                                data-niveau="<?= $semester['niveau'] ?>"
-                                                data-active="<?= $semester['active'] ?>"
+                                                data-niveau="<?= htmlspecialchars($semester['niveau'] ?? '') ?>"
+                                                data-active="<?= htmlspecialchars($semester['active'] ?? '') ?>"
                                                 <?= $periode_id == $semester['id'] ? 'selected' : '' ?>>
                                             <?= htmlspecialchars($semester['nom']) ?>
                                         </option>

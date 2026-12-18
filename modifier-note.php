@@ -168,18 +168,37 @@ if (isset($_POST['modifier_notes']) && !isset($error_message)) {
                             <form method="GET" action="">
                                 <div class="row mb-4">
                                     <div class="col-md-6">
-                                        <div class="form-group">
+                                        <div class="form-group position-relative">
                                             <label>Sélectionner l'élève</label>
-                                            <select name="eleve_id" class="form-control multi-select" required>
-                                                <option value="">Choisir un élève</option>
-                                                 <?php foreach ($eleves as $eleve): ?>
-                                                     <option value="<?= $eleve['id'] ?>" 
-                                                             data-classe-id="<?= $eleve['classe_id'] ?>"
-                                                             <?= $eleve_id == $eleve['id'] ? 'selected' : '' ?>>
-                                                         <?= htmlspecialchars($eleve['nom'] . ' ' . $eleve['prenom'] . ' (' . $eleve['classe_nom'] . ' - ' . $eleve['type_niveau'] . ')') ?>
-                                                     </option>
-                                                 <?php endforeach; ?>
-                                            </select>
+                                            <?php
+                                                $selected_eleve_label = '';
+                                                foreach ($eleves as $el) {
+                                                    if ((int)$eleve_id === (int)$el['id']) {
+                                                        $selected_eleve_label = $el['nom'] . ' ' . $el['prenom'] . ' (' . $el['classe_nom'] . ' - ' . $el['type_niveau'] . ')';
+                                                        break;
+                                                    }
+                                                }
+                                            ?>
+                                            <input type="hidden" name="eleve_id" id="eleve_id_hidden" value="<?= htmlspecialchars($eleve_id ?? '') ?>" required>
+                                            <div class="position-relative">
+                                                <input type="text" id="eleveSearchInput" class="form-control"
+                                                       placeholder="Tapez un nom, prénom ou classe..."
+                                                       value="<?= htmlspecialchars($selected_eleve_label) ?>"
+                                                       autocomplete="off">
+                                                <div id="eleveSearchList" class="ep-dropdown-menu w-100" style="max-height: 260px; overflow-y: auto; left: 0; right: 0;">
+                                                    <?php foreach ($eleves as $eleve):
+                                                        $label = $eleve['nom'] . ' ' . $eleve['prenom'] . ' (' . $eleve['classe_nom'] . ' - ' . $eleve['type_niveau'] . ')';
+                                                    ?>
+                                                        <button type="button"
+                                                                class="ep-dropdown-item eleve-option <?= (int)$eleve_id === (int)$eleve['id'] ? 'fw-bold text-primary' : '' ?>"
+                                                                data-id="<?= (int)$eleve['id'] ?>"
+                                                                data-label="<?= htmlspecialchars($label) ?>">
+                                                            <?= htmlspecialchars($label) ?>
+                                                        </button>
+                                                    <?php endforeach; ?>
+                                                    <div id="eleveNoResult" class="px-3 py-2 text-muted small d-none">Aucun élève trouvé.</div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -279,15 +298,55 @@ if (isset($_POST['modifier_notes']) && !isset($error_message)) {
     <?php require_once('./footer.php') ?>
     <?php require_once('./scriptjs.php') ?>
     <script>
-    jQuery(document).ready(function($) {
-        // Utiliser jQuery pour écouter Select2 qui est utilisé sur .multi-select
-        $('select[name="eleve_id"]').on('change', function() {
-            if (this.value) {
-                // Recharger la page avec l'élève sélectionné
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('eleveSearchInput');
+        const listBox = document.getElementById('eleveSearchList');
+        const hiddenInput = document.getElementById('eleve_id_hidden');
+        const options = Array.from(document.querySelectorAll('#eleveSearchList .eleve-option'));
+        const noResult = document.getElementById('eleveNoResult');
+
+        function normalize(str) {
+            return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function filterOptions(query) {
+            const q = normalize(query.trim());
+            let visibleCount = 0;
+            options.forEach(function(opt) {
+                const match = !q || normalize(opt.dataset.label).includes(q);
+                opt.style.display = match ? 'flex' : 'none';
+                if (match) visibleCount++;
+            });
+            noResult.classList.toggle('d-none', visibleCount > 0);
+        }
+
+        searchInput.addEventListener('focus', function() {
+            filterOptions('');
+            listBox.classList.add('show');
+            this.select();
+        });
+
+        searchInput.addEventListener('input', function() {
+            filterOptions(this.value);
+            listBox.classList.add('show');
+        });
+
+        options.forEach(function(opt) {
+            opt.addEventListener('click', function() {
+                const id = this.dataset.id;
+                hiddenInput.value = id;
+                searchInput.value = this.dataset.label;
+                listBox.classList.remove('show');
                 const url = new URL(window.location.href);
-                url.searchParams.set('eleve_id', this.value);
+                url.searchParams.set('eleve_id', id);
                 url.searchParams.delete('periode_id');
                 window.location.href = url.toString();
+            });
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !listBox.contains(e.target)) {
+                listBox.classList.remove('show');
             }
         });
     });
