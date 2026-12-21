@@ -754,30 +754,22 @@ try {
         $mention_to_use = $mention_to_use ?? 'Insuffisant';
     }
 
+    $appreciation_info = ep_get_bulletin_appreciation($con, (int)$eleve_id, (int)$periode_id, (int)$annee_id, $periode_nom ?? '');
+    $mention_to_use = $appreciation_info['mention'];
+    $conseil_final = $appreciation_info['conseil'];
+
     // Afficher la mention
-    // $pdf->SetFont('Arial', '', 13);
-    // $pdf->SetXY(80, 267);
-    // $pdf->cell(0, 0, 'Travail ' . ep_latin1($mention_to_use), 0, 0);
-    // $pdf->SetFont('Arial', '', 10);
-    // $pdf->SetXY(90, 273);
-    // $pdf->cell(5, 0, ep_latin1($resultats['prenom']), 0, 0, 'C');
-
-    // $pdf->SetXY(87, 280);
-
-    // // Afficher l'appréciation en fonction de la mention
-    // if (strcasecmp($mention_to_use, "Passable") == 0) {
-    //     $pdf->SetFont('Arial', '', 8);
-    //     $pdf->cell(0, -4, 'Tu peux faire mieux', 0, 0);
-    // } elseif (strcasecmp($mention_to_use, "Insuffisant") == 0) {
-    //     $pdf->SetFont('Arial', '', 10);
-    //     $pdf->cell(0, -4, ep_latin1('Redouble d\'effort'), 0, 0);
-    // } elseif (strcasecmp($mention_to_use, "Assez Bien") == 0) {
-    //     $pdf->SetFont('Arial', '', 10);
-    //     $pdf->cell(0, -4, ep_latin1('Bon Travail'), 0, 0);
-    // } elseif (strcasecmp($mention_to_use, "Bien") == 0 || strcasecmp($mention_to_use, "Tres Bien") == 0 || strcasecmp($mention_to_use, "Excellent") == 0) {
-    //     $pdf->SetFont('Arial', '', 10);
-    //     $pdf->cell(0, -4, 'Excellent Travail', 0, 0);
-    // }
+    $pdf->SetFont('Arial', 'B', 11);
+    $pdf->SetXY(72, 269);
+    $pdf->Cell(65, 5, ep_latin1($mention_to_use === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_to_use), 0, 0, 'C');
+    $pdf->SetFont('Arial', '', 9);
+    $pdf->SetXY(72, 275);
+    $pdf->Cell(65, 5, ep_latin1($resultats['prenom'] ?? ''), 0, 0, 'C');
+    if ($conseil_final !== '') {
+        $pdf->SetFont('Arial', 'I', 9);
+        $pdf->SetXY(72, 280.5);
+        $pdf->Cell(65, 5, ep_latin1($conseil_final), 0, 0, 'C');
+    }
 
 } catch (PDOException $e) {
     die("Erreur : " . $e->getMessage());
