@@ -1,8 +1,9 @@
 <?php
 require '../vendor/autoload.php';
 require 'tFPDF-master/tfpdf.php';
+require_once '../include/bulletin_helper.php';
 
-$pdf = new \FPDF();
+$pdf = new EpanouiFPDF();
 
 $pdf->AddPage();
 
