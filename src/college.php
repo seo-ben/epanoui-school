@@ -907,6 +907,7 @@ foreach ($resultat as $resultats) {
 
     $sigY = $nextY + 19;
     if ($sigY < 237) $sigY = 237;
+    $pdf->SetAutoPageBreak(false);
 
     $pdf->SetFont('Arial', '', 10);
     $pdf->SetY($sigY);
@@ -998,25 +999,23 @@ foreach ($resultat as $resultats) {
     // $pdf->SetXY(76,258);
     // $pdf->cell(($largeur_page/4)-5,18,'',1,1,);
 
-    $pdf->SetAutoPageBreak(false);
     $pdf->SetDrawColor(0, 0, 0);
-    $pdf->RoundedRect(70, $sigY + 18, 69, 19, 2, 'D');
+    $pdf->RoundedRect(70, $sigY + 20, 69, 17, 2, 'D');
     $appreciation_info = ep_get_bulletin_appreciation($con, (int)$resultats['eleve_id'], (int)$periode_id, (int)$annee_id, $allniveau['nom'] ?? '');
     $mention_finale = $appreciation_info['mention'];
     $conseil_final = $appreciation_info['conseil'];
 
-    $pdf->SetFont('Arial', '', 11);
-    $pdf->SetXY(72, $sigY + 19);
-    $pdf->cell(65, 6, ep_latin1($mention_finale === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_finale), 0, 0, 'C');
-    $pdf->SetFont('Arial', '', 8);
-    $pdf->SetXY(72, $sigY + 25);
-    $pdf->cell(65, 5, ep_latin1($resultats['prenom'] ?? ''), 0, 0, 'C');
+    $pdf->SetFont('Arial', 'B', 11);
+    $pdf->SetXY(72, $sigY + 21);
+    $pdf->cell(65, 5, ep_latin1($mention_finale === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_finale), 0, 0, 'C');
+    $pdf->SetFont('Arial', '', 9);
+    $pdf->SetXY(72, $sigY + 26.5);
+    $pdf->cell(65, 4.5, ep_latin1($resultats['prenom'] ?? ''), 0, 0, 'C');
     if ($conseil_final !== '') {
         $pdf->SetFont('Arial', 'I', 9);
-        $pdf->SetXY(72, $sigY + 31);
-        $pdf->cell(65, 5, ep_latin1($conseil_final), 0, 0, 'C');
+        $pdf->SetXY(72, $sigY + 31.5);
+        $pdf->cell(65, 4.5, ep_latin1($conseil_final), 0, 0, 'C');
     }
-    $pdf->SetAutoPageBreak(true, 20);
     $pdf->SetFont('Arial', '', 10);
     setlocale(LC_TIME, 'fr_FR.UTF-8'); // Définit la locale en français
     $pdf->SetXY(146, 240);
@@ -1068,5 +1067,6 @@ foreach ($resultat as $resultats) {
     $class_info = $con->prepare("SELECT nom FROM classes WHERE id = ?");
     $class_info->execute([$classe_id]);
     $class_name = $class_info->fetchColumn();
+    $pdf->SetAutoPageBreak(true, 20);
 }
 $pdf->Output('I', convertirUtf8VersLatin1('Bulletins_' . $class_name . '_' . $annee['annee'] . '.pdf'));
