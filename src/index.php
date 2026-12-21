@@ -759,17 +759,19 @@ try {
     $conseil_final = $appreciation_info['conseil'];
 
     // Afficher la mention
+    $pdf->SetAutoPageBreak(false);
     $pdf->SetFont('Arial', 'B', 11);
-    $pdf->SetXY(72, 269);
-    $pdf->Cell(65, 5, ep_latin1($mention_to_use === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_to_use), 0, 0, 'C');
+    $pdf->SetXY(72, 266.5);
+    $pdf->Cell(65, 4, ep_latin1($mention_to_use === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_to_use), 0, 0, 'C');
     $pdf->SetFont('Arial', '', 9);
-    $pdf->SetXY(72, 275);
-    $pdf->Cell(65, 5, ep_latin1($resultats['prenom'] ?? ''), 0, 0, 'C');
+    $pdf->SetXY(72, 271.5);
+    $pdf->Cell(65, 4, ep_latin1($resultats['prenom'] ?? ''), 0, 0, 'C');
     if ($conseil_final !== '') {
         $pdf->SetFont('Arial', 'I', 9);
-        $pdf->SetXY(72, 280.5);
-        $pdf->Cell(65, 5, ep_latin1($conseil_final), 0, 0, 'C');
+        $pdf->SetXY(72, 276.5);
+        $pdf->Cell(65, 4, ep_latin1($conseil_final), 0, 0, 'C');
     }
+    $pdf->SetAutoPageBreak(true, 20);
 
 } catch (PDOException $e) {
     die("Erreur : " . $e->getMessage());
