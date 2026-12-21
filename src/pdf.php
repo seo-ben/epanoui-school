@@ -3,6 +3,7 @@ session_start();
 require_once '../config/config.php';
 require '../vendor/autoload.php';
 require 'tFPDF-master/tfpdf.php';
+require_once '../include/bulletin_helper.php';
 
 
 $pdf = new tFPDF();
@@ -673,7 +674,8 @@ try {
                 AND mc.periode_id = b.periode_id 
                 AND mc.annee_id = b.annee_id
             WHERE b.eleve_id = ? 
-            AND b.annee_id = ?";
+            AND b.annee_id = ?
+            AND b.moyenne_generale > 0";
         $stmt_moyenne = $con->prepare($sql_moyenne_annuelle);
         $stmt_moyenne->execute([$ecole_id, $eleve_id, $annee_id]);
         $moyennes_annuelles = $stmt_moyenne->fetch(PDO::FETCH_ASSOC);
@@ -689,15 +691,10 @@ try {
         $rang_t3 = $stmt_rang_t3->fetchColumn();
     }
 
-    // Définir la fonction determinerMentionAnnuelle
+    // Définir la fonction determinerMentionAnnuelle via helper centralisé
     function determinerMentionAnnuelle($moyenne)
     {
-        if ($moyenne >= 16) return "Tres bien";
-        if ($moyenne >= 14) return "Bien";
-        if ($moyenne >= 12) return "Assez Bien";
-        if ($moyenne >= 10) return "Passable";
-        if ($moyenne >= 8) return "Passable";
-        return "Insuffisant";
+        return ep_determiner_mention((float)$moyenne);
     }
 
     // Préparer les données pour l'affichage
@@ -955,34 +952,21 @@ $pdf->SetXY(76, 252.7);
 $pdf->cell(($largeur_page / 4) - 5, 8, 'DU CONSEIL DES PROFESSEURS ', 0, 0,);
 
 $pdf->SetDrawColor(0, 0, 0);
-// $pdf->RoundedRect(70, 258, ($largeur_page/3)-5, 18, 2, 'D');
+$appreciation_info = ep_get_bulletin_appreciation($con, (int)$eleve_id, (int)$periode_id, (int)$annee_id, $periode_nom);
+$mention_finale = $appreciation_info['mention'];
+$conseil_final = $appreciation_info['conseil'];
 
-// $requet = "SELECT mention FROM bulletins WHERE eleve_id = ? AND periode_id = ? AND annee_id = ? ";
-// $mention=$con->prepare($requet);
-// $mention->execute([$eleve_id, $periode_id, $annee_id]);
-// $resultat = $mention->fetch(PDO::FETCH_ASSOC);
-
-// $pdf->SetFont('Arial','',13);
-// $pdf->SetXY(83,257);
-// $pdf->cell(($largeur_page/4)-5,8,'Travail '.ep_latin1($resultat['mention']),0,0,);
-// $pdf->SetFont('Arial','',8);
-// $pdf->SetXY(87,263);
-// $pdf->cell(($largeur_page/4)-5,8,ep_latin1($resultats['prenom']),0,0,);
-
-// if($resultat['mention'] == "Insuffisant"){
-//     $pdf->SetXY(86,273);
-//     $pdf->cell(($largeur_page/4)-5,0,'Tu peux faire mieux',0,0);
-
-// }elseif ($resultat['mention'] == "Passable") {
-//     $pdf->SetXY(86,273 );
-//     $pdf->cell(($largeur_page/4)-5,0,'Redouble d\'effort',0,0);
-// }elseif ($resultat['mention'] == "Assez Bien"){
-//     $pdf->SetXY(86,273);
-//     $pdf->cell(($largeur_page/4)-5,0,'Redouble d\'effort',0,0);
-// }elseif (($resultat['mention'] == "Bien") OR ($resultat['mention'] == "Très Bien") OR ($resultat['mention'] == "Excellent")){
-//     $pdf->SetXY(89,273);
-//     $pdf->cell(($largeur_page/4)-5,0,'Courage',0,0);
-// }
+$pdf->SetFont('Arial', '', 11);
+$pdf->SetXY(78, 257);
+$pdf->cell(($largeur_page / 4) - 5, 8, ep_latin1($mention_finale === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_finale), 0, 0);
+$pdf->SetFont('Arial', '', 8);
+$pdf->SetXY(82, 263);
+$pdf->cell(($largeur_page / 4) - 5, 8, ep_latin1($resultats['prenom'] ?? ''), 0, 0);
+if ($conseil_final !== '') {
+    $pdf->SetFont('Arial', 'I', 9);
+    $pdf->SetXY(78, 273);
+    $pdf->cell(($largeur_page / 4) - 5, 0, ep_latin1($conseil_final), 0, 0);
+}
 
 function moisEnFrancais($date)
 {

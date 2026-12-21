@@ -3,6 +3,7 @@ session_start();
 require_once '../config/config.php';
 require '../vendor/autoload.php';
 require 'tFPDF-master/tfpdf.php';
+require_once '../include/bulletin_helper.php';
 
 $pdf = new \FPDF();
 
@@ -101,12 +102,7 @@ if (!$resultats) {
 
 function determinerMentionAnnuelle($moyenne)
 {
-    if ($moyenne >= 16) return "Tres bien";
-    if ($moyenne >= 14) return "Bien";
-    if ($moyenne >= 12) return "Assez Bien";
-    if ($moyenne >= 10) return "Passable";
-    if ($moyenne >= 8) return "Passable";
-    return "Insuffisant";
+    return ep_determiner_mention((float)$moyenne);
 }
 
 function drawComplexHeader($pdf, $w_main)
@@ -874,61 +870,21 @@ $pdf->SetXY(76, 261);
 $pdf->cell(($largeur_page / 4) - 5, 8, 'DU CONSEIL DES PROFESSEURS ', 0, 0,);
 
     $pdf->SetDrawColor(0, 0, 0);
-    // $pdf->RoundedRect(70, 265, ($largeur_page/3)-5, 18, 2, 'D');
+    $appreciation_info = ep_get_bulletin_appreciation($con, (int)$resultat['eleve_id'], (int)$periode_id, (int)$annee_id, $periode_nom);
+    $mention_to_use = $appreciation_info['mention'];
+    $conseil_final = $appreciation_info['conseil'];
 
-    // Récupérer la mention et la moyenne du trimestre actuel
-    $requet = "SELECT mention, moyenne_generale FROM bulletins WHERE eleve_id = ? AND periode_id = ? AND annee_id = ?";
-    $mention = $con->prepare($requet);
-    $mention->execute([$resultat['eleve_id'], $periode_id, $annee_id]);
-    $resulter = $mention->fetch(PDO::FETCH_ASSOC);
-
-    // Déterminer la mention à utiliser
-    $mention_to_use = $resulter['mention'] ?? null;
-    if ($periode_nom == "Trimestre 3") {
-        // Pour le 3e Trimestre, utiliser la moyenne annuelle
-        $sql_moyenne_annuelle = "SELECT AVG(b.moyenne_generale) as moyenne_annuelle
-                                        FROM bulletins b
-                                        WHERE b.eleve_id = ? 
-                                        AND b.annee_id = ?";
-        $stmt_moyenne = $con->prepare($sql_moyenne_annuelle);
-        $stmt_moyenne->execute([$resultat['eleve_id'], $annee_id]);
-        $moyennes_annuelles = $stmt_moyenne->fetch(PDO::FETCH_ASSOC);
-        $moyenne_annuelle = !empty($moyennes_annuelles['moyenne_annuelle']) ? $moyennes_annuelles['moyenne_annuelle'] : 0;
-        $mention_to_use = determinerMentionAnnuelle($moyenne_annuelle);
-    } elseif (empty($mention_to_use) && !empty($resulter['moyenne_generale'])) {
-        // Pour les 1er et 2e semestres, si la mention est vide, utiliser la moyenne du trimestre
-        $mention_to_use = determinerMentionAnnuelle($resulter['moyenne_generale']);
-    } else {
-        // Si aucune mention ni moyenne n'est disponible, utiliser "Insuffisant"
-        $mention_to_use = $mention_to_use ?? 'Insuffisant';
+    $pdf->SetFont('Arial', '', 11);
+    $pdf->SetXY(78, 267);
+    $pdf->cell(0, 0, ep_latin1($mention_to_use === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_to_use), 0, 0);
+    $pdf->SetFont('Arial', '', 9);
+    $pdf->SetXY(82, 273);
+    $pdf->cell(0, 0, ep_latin1($resultat['prenom'] ?? ''), 0, 0);
+    if ($conseil_final !== '') {
+        $pdf->SetFont('Arial', 'I', 9);
+        $pdf->SetXY(78, 280);
+        $pdf->cell(0, -4, ep_latin1($conseil_final), 0, 0);
     }
-
-    /*
-            // Afficher la mention
-            $pdf->SetFont('Arial', '', 13);
-            $pdf->SetXY(80, 267);
-            $pdf->cell(0, 0, 'Travail ' . ep_latin1($mention_to_use), 0, 0);
-            $pdf->SetFont('Arial', '', 10);
-            $pdf->SetXY(90, 273);
-            $pdf->cell(5, 0, ep_latin1($resultat['prenom']), 0, 0, 'C');
-
-            $pdf->SetXY(87, 280);
-
-            // Afficher l'appréciation en fonction de la mention
-            if(($mention_to_use == "passable") OR ($mention_to_use == "Passable")){
-                $pdf->SetFont('Arial', '', 8);
-                $pdf->cell(0, -4, 'Tu peux faire mieux', 0, 0);
-            } elseif ($mention_to_use == "Insuffisant") {
-                $pdf->SetFont('Arial', '', 10);
-                $pdf->cell(0, -4, ep_latin1('Redouble d\'effort'), 0, 0);
-            } elseif ($mention_to_use == "Assez Bien") {
-                $pdf->SetFont('Arial', '', 10);
-                $pdf->cell(0, -4, ep_latin1('Bon Travail'), 0, 0);
-            } elseif ($mention_to_use == "Bien" || $mention_to_use == "Tres Bien" || $mention_to_use == "Excellent") {
-                $pdf->SetFont('Arial', '', 10);
-                $pdf->cell(0, -4, 'Excellent Travail', 0, 0);
-            }
-            */
 
     setlocale(LC_TIME, 'fr_FR.UTF-8'); // Définit la locale en français
     // $pdf->SetXY(146, 50);
