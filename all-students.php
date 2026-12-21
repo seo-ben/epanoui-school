@@ -55,10 +55,10 @@ ob_start();
                                     <?php if(isset($_SESSION['user_type']) && ($_SESSION['user_type'] === 'Directeur' || $_SESSION['user_type'] === 'SuperAdmin')): ?>
                                     <td class="d-flex justify-content-center align-items-center">
                                         <div class="dropdown">
-                                            <button class="btn-ep btn-ep-outline" type="button" style="padding:0.4rem 0.8rem; font-size:0.85rem;">
+                                            <button class="btn-ep btn-ep-outline" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="padding:0.4rem 0.8rem; font-size:0.85rem;">
                                                 <i class="fa fa-ellipsis-v"></i>
                                             </button>
-                                            <div class="dropdown-menu" style="border:1px solid var(--ep-border); border-radius:var(--ep-radius);">
+                                            <div class="dropdown-menu dropdown-menu-end" style="border:1px solid var(--ep-border); border-radius:var(--ep-radius); z-index:1055;">
                                                 <a class="dropdown-item" href="./etudiant-profile.php?id=<?= $etudiants['user_id'] ?>">
                                                     <i class="la la-eye me-2"></i> Informations
                                                 </a>
@@ -68,7 +68,7 @@ ob_start();
                                                 <a class="dropdown-item" href="./transferer-etudiant.php?id=<?= $etudiants['user_id'] ?>">
                                                     <i class="la la-exchange me-2"></i> Transférer
                                                 </a>
-                                                <a class="dropdown-item text-danger" href="./supprimer-etudiant.php?id=<?= $etudiants['user_id'] ?>">
+                                                <a class="dropdown-item text-danger" href="./supprimer-etudiant.php?id=<?= $etudiants['user_id'] ?>" onclick="return confirm('Voulez-vous vraiment supprimer cet élève ?');">
                                                     <i class="la la-trash-o me-2"></i> Supprimer
                                                 </a>
                                             </div>
@@ -88,4 +88,16 @@ ob_start();
 <?php
 $page_content = ob_get_clean();
 $page_title = 'Tous les étudiants';
+$page_scripts = <<<'HTML'
+<script>
+document.addEventListener('show.bs.dropdown', function (e) {
+    var tr = e.target.closest('.table-responsive');
+    if (tr) tr.style.overflow = 'visible';
+});
+document.addEventListener('hidden.bs.dropdown', function (e) {
+    var tr = e.target.closest('.table-responsive');
+    if (tr) tr.style.overflow = '';
+});
+</script>
+HTML;
 require_once('./include/layout.php');

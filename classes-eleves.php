@@ -122,7 +122,7 @@ $classes = fetchClasses($con);
                                                         </button>
                                                         
                                                         <div class="dropdown ml-2">
-                                                            <button class="btn btn-light btn-modern btn-sm" data-toggle="dropdown">
+                                                            <button class="btn btn-light btn-modern btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                                                 <i class="la la-print"></i>
                                                             </button>
                                                             <div class="dropdown-menu dropdown-menu-right shadow-lg border-0">
