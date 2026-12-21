@@ -9,19 +9,19 @@ $stmt->execute();
 $annee = $stmt->fetch();
 
 if ($annee) {
-    $stmt = $con->prepare("SELECT * FROM ecole WHERE annee = :annee_id LIMIT 1");
-    $stmt->execute(['annee_id' => $annee['id']]);
+    $ecole_id = $_SESSION['ecole_id'] ?? 1;
+    $stmt = $con->prepare("SELECT * FROM ecole WHERE id = :ecole_id LIMIT 1");
+    $stmt->execute(['ecole_id' => $ecole_id]);
     $ecole = $stmt->fetch();
 
-    $ecole_id = $_SESSION['ecole_id'] ?? 1;
     $stmt_eleves = $con->prepare("SELECT COUNT(*) as total FROM eleves WHERE annee_id = :annee_id AND ecole_id = :ecole_id");
-    $stmt_enseignants = $con->prepare("SELECT COUNT(*) as total FROM enseignants WHERE ecole_id = :ecole_id");
+    $stmt_enseignants = $con->prepare("SELECT COUNT(*) as total FROM enseignants WHERE annee = :annee_id AND ecole_id = :ecole_id");
     $stmt_classes = $con->prepare("SELECT COUNT(*) as total FROM classes WHERE annee_id = :annee_id AND ecole_id = :ecole_id");
 
     $stmt_eleves->execute(['annee_id' => $annee['id'], 'ecole_id' => $ecole_id]);
     $total_eleves = $stmt_eleves->fetch()['total'];
 
-    $stmt_enseignants->execute(['ecole_id' => $ecole_id]);
+    $stmt_enseignants->execute(['annee_id' => $annee['id'], 'ecole_id' => $ecole_id]);
     $total_enseignants = $stmt_enseignants->fetch()['total'];
 
     $stmt_classes->execute(['annee_id' => $annee['id'], 'ecole_id' => $ecole_id]);
