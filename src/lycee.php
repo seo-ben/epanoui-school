@@ -5,7 +5,7 @@ require '../vendor/autoload.php';
 require 'tFPDF-master/tfpdf.php';
 require_once '../include/bulletin_helper.php';
 
-$pdf = new \FPDF();
+$pdf = new EpanouiFPDF();
 
 $sql = "SELECT id, annee as an FROM annees_scolaires WHERE statut = ?";
 $stmt = $con->prepare($sql);
