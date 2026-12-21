@@ -894,7 +894,7 @@ $pdf->Output('I','document.pdf');
 
 
 // $pdf->SetDrawColor(0, 0, 0);
-// $pdf->RoundedRect(76, 246, ($largeur_page/4)-5, 18, 2, 'D');
+$pdf->RoundedRect(76, 246, ($largeur_page/4)-5, 18, 2, 'D');
 // $pdf->SetFont('Arial','',13);
 // $pdf->SetXY(83,245);
 // if($bulletin['mention'] == "Insuffisant"){

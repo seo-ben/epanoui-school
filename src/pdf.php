@@ -953,22 +953,25 @@ $pdf->cell(($largeur_page / 4) - 5, 8, 'APPRECIATION ET DECISION ', 0, 0,);
 $pdf->SetXY(76, 252.7);
 $pdf->cell(($largeur_page / 4) - 5, 8, 'DU CONSEIL DES PROFESSEURS ', 0, 0,);
 
+$pdf->SetAutoPageBreak(false);
 $pdf->SetDrawColor(0, 0, 0);
+$pdf->Rect(70, 256, 69, 20, 'D');
 $appreciation_info = ep_get_bulletin_appreciation($con, (int)$eleve_id, (int)$periode_id, (int)$annee_id, $periode_nom);
 $mention_finale = $appreciation_info['mention'];
 $conseil_final = $appreciation_info['conseil'];
 
 $pdf->SetFont('Arial', '', 11);
-$pdf->SetXY(78, 257);
-$pdf->cell(($largeur_page / 4) - 5, 8, ep_latin1($mention_finale === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_finale), 0, 0);
+$pdf->SetXY(72, 257);
+$pdf->cell(65, 6, ep_latin1($mention_finale === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_finale), 0, 0, 'C');
 $pdf->SetFont('Arial', '', 8);
-$pdf->SetXY(82, 263);
-$pdf->cell(($largeur_page / 4) - 5, 8, ep_latin1($resultats['prenom'] ?? ''), 0, 0);
+$pdf->SetXY(72, 263);
+$pdf->cell(65, 5, ep_latin1($resultats['prenom'] ?? ''), 0, 0, 'C');
 if ($conseil_final !== '') {
     $pdf->SetFont('Arial', 'I', 9);
-    $pdf->SetXY(78, 273);
-    $pdf->cell(($largeur_page / 4) - 5, 0, ep_latin1($conseil_final), 0, 0);
+    $pdf->SetXY(72, 269);
+    $pdf->cell(65, 5, ep_latin1($conseil_final), 0, 0, 'C');
 }
+$pdf->SetAutoPageBreak(true, 20);
 
 function moisEnFrancais($date)
 {

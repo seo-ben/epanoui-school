@@ -877,6 +877,8 @@ $pdf->cell(($largeur_page / 4) - 5, 8, 'DU CONSEIL DES PROFESSEURS ', 0, 0,);
     $conseil_final = $appreciation_info['conseil'];
 
     $pdf->SetAutoPageBreak(false);
+    $pdf->SetDrawColor(0, 0, 0);
+    $pdf->RoundedRect(70, 265, 69, 17, 2, 'D');
     $pdf->SetFont('Arial', 'B', 11);
     $pdf->SetXY(72, 266.5);
     $pdf->Cell(65, 4, ep_latin1($mention_to_use === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_to_use), 0, 0, 'C');
