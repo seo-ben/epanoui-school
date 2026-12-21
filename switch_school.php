@@ -3,8 +3,8 @@ session_start();
 require_once('./config/all_fonction.php'); // For security/logging
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ecole_id'])) {
-    // Basic verification - only allowed for SuperAdmin
-    if (isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'SuperAdmin') {
+    // Verification - allowed for SuperAdmin
+    if (isset($_SESSION['user_type']) && strcasecmp(trim($_SESSION['user_type']), 'SuperAdmin') === 0) {
         $new_ecole_id = intval($_POST['ecole_id']);
         
         // Log the switch if logging is enabled

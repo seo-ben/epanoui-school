@@ -38,7 +38,14 @@
             </div>
 
             <div class="d-flex align-center gap-2">
-                <?php if($admin['role'] === 'SuperAdmin'): ?>
+                <?php
+                $can_switch = (
+                    strcasecmp(trim($admin['role'] ?? ''), 'SuperAdmin') === 0 ||
+                    strcasecmp(trim($_SESSION['user_type'] ?? ''), 'SuperAdmin') === 0 ||
+                    !empty($admin['can_switch_school'])
+                );
+                if ($can_switch):
+                ?>
                 <div class="ep-dropdown">
                     <button type="button" class="btn-ep btn-ep-outline ep-dropdown-toggle" style="padding:0.45rem 0.9rem; font-size:0.85rem;">
                         <i class="fa fa-building"></i> <?= htmlspecialchars($current_ecole['Ecole'] ?? 'École') ?> <i class="fa fa-chevron-down" style="font-size:0.7rem;"></i>

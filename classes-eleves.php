@@ -151,12 +151,12 @@ $classes = fetchClasses($con);
     <!-- Modal Moderne -->
     <div class="modal fade" id="studentsModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content modal-modern overflow-hidden">
-                <div class="modal-header border-0">
-                    <h4 class="modal-title font-weight-bold text-white mb-0" id="modalTitle">Liste des élèves</h4>
-                    <button type="button" class="close text-white opacity-10" data-dismiss="modal"><span>&times;</span></button>
+            <div class="modal-content modal-modern">
+                <div class="modal-header border-0" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); border-radius: var(--ep-radius-lg) var(--ep-radius-lg) 0 0;">
+                    <h4 class="modal-title fw-bold text-white mb-0" id="modalTitle">Liste des élèves</h4>
+                    <button type="button" class="close text-white" data-bs-dismiss="modal" aria-label="Fermer" style="opacity: 1; border: none; background: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
                 </div>
-                <div class="modal-body p-4">
+                <div class="modal-body p-4" style="max-height: 72vh; overflow-y: auto;">
                     <div id="loader" class="text-center py-5">
                         <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
                             <span class="sr-only">Chargement...</span>
@@ -232,23 +232,23 @@ $classes = fetchClasses($con);
                                         if (response.user_type === 'Directeur' || response.user_type === 'SuperAdmin') {
                                             actionHtml = `
                                                 <div class="dropdown text-right">
-                                                    <button class="btn btn-sm btn-link text-dark p-0" data-toggle="dropdown">
-                                                        <i class="la la-ellipsis-h fs-18"></i>
+                                                    <button type="button" class="btn btn-sm btn-light text-dark" data-bs-toggle="dropdown" aria-expanded="false">
+                                                        <i class="fa fa-ellipsis-h"></i>
                                                     </button>
-                                                    <div class="dropdown-menu dropdown-menu-right shadow border-0">
-                                                        <a class="dropdown-item" href="./etudiant-profile.php?id=${eleve.user_id}"><i class="la la-eye text-info mr-2"></i> Profil</a>
-                                                        <a class="dropdown-item" href="./edit-etudiant.php?id=${eleve.user_id}"><i class="la la-pencil text-warning mr-2"></i> Modifier</a>
+                                                    <div class="dropdown-menu dropdown-menu-end shadow border-0">
+                                                        <a class="dropdown-item text-dark" href="./etudiant-profile.php?id=${eleve.user_id}"><i class="fa fa-eye text-info mr-2"></i> Profil</a>
+                                                        <a class="dropdown-item text-dark" href="./edit-etudiant.php?id=${eleve.user_id}"><i class="fa fa-pencil text-warning mr-2"></i> Modifier</a>
                                                         <div class="dropdown-divider"></div>
-                                                        <a class="dropdown-item text-danger" href="./supprimer-etudiant.php?id=${eleve.user_id}"><i class="la la-trash mr-2"></i> Supprimer</a>
+                                                        <a class="dropdown-item text-danger" href="./supprimer-etudiant.php?id=${eleve.user_id}" onclick="return confirm('Supprimer cet élève ?')"><i class="fa fa-trash mr-2"></i> Supprimer</a>
                                                     </div>
                                                 </div>`;
                                         }
 
                                         html += `
                                             <tr class="align-middle">
-                                                <td><span class="badge badge-info" style="font-weight:600; padding:6px 10px;">${eleve.matricule}</span></td>
-                                                <td><div class="font-weight-bold text-dark">${eleve.nom}</div><small class="text-muted">${eleve.prenom}</small></td>
-                                                <td><span class="text-muted">${eleve.genre === 'Masculin' ? 'M' : 'F'}</span></td>
+                                                <td><span class="badge-ep badge-ep-info text-dark" style="font-weight:600;">${eleve.matricule}</span></td>
+                                                <td><div class="fw-bold text-dark">${eleve.nom}</div><small class="text-dark">${eleve.prenom}</small></td>
+                                                <td><span class="text-dark">${eleve.genre === 'Masculin' ? 'M' : 'F'}</span></td>
                                                 <td>${actionHtml}</td>
                                             </tr>`;
                                     });
