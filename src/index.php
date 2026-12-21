@@ -703,12 +703,13 @@ try {
     }
 
     // Ajouter la ligne du résultat annuel seulement si on est au dernier Trimestre
-    if ($periode_nom == "Trimestre 3" && !empty($moyennes_annuelles)) {
+    if (ep_est_fin_annee($periode_nom) && !empty($moyennes_annuelles)) {
+        $moy_ann_val = (float)($moyennes_annuelles['moyenne_annuelle'] ?? 0);
         $data_additional[] = [
             'Résultat Annuel',
-            number_format($moyennes_annuelles['moyenne_annuelle'] ?? 0, 2),
+            number_format($moy_ann_val, 2),
             $rang_t3 == 1 ? '1er' : ($rang_t3 ? $rang_t3 . 'eme' : ''),
-            '', // Travail vide
+            $moy_ann_val > 0 ? ep_determiner_mention($moy_ann_val) : '',
             number_format($moyennes_annuelles['min_annuel'] ?? 0, 2),
             number_format($moyennes_annuelles['max_annuel'] ?? 0, 2),
             number_format($moyennes_annuelles['moyenne_classe_a'] ?? 0, 2)
@@ -744,7 +745,7 @@ try {
 
     // Déterminer la mention à utiliser
     $mention_to_use = $resulter['mention'] ?? null;
-    if ($periode_nom == "Trimestre 3") {
+    if (ep_est_fin_annee($periode_nom) && !empty($moyennes_annuelles['moyenne_annuelle'])) {
         // Pour le 3e Trimestre, utiliser la moyenne annuelle
         $moyenne_annuelle = !empty($moyennes_annuelles['moyenne_annuelle']) ? $moyennes_annuelles['moyenne_annuelle'] : 0;
         $mention_to_use = determinerMentionAnnuelle($moyenne_annuelle);
@@ -883,7 +884,7 @@ $moyenne = $stmt->fetch(PDO::FETCH_ASSOC);
 // var_dump($moyenne);
 
 
-if ($periode_nom == "Trimestre 3") {
+if (ep_est_fin_annee($periode_nom) && !empty($moyennes_annuelles['moyenne_annuelle'])) {
     // Vérifier si on a bien récupéré la moyenne
     if ($moyenne && isset($moyenne['moyenne_generale'])) {
         $pdf->SetXY(73, 249.5);
@@ -946,7 +947,7 @@ $resulter = $mention->fetch(PDO::FETCH_ASSOC);
 
 // Déterminer la mention à utiliser
 $mention_to_use = $resulter['mention'] ?? null;
-if ($periode_nom == "Trimestre 3") {
+if (ep_est_fin_annee($periode_nom) && !empty($moyennes_annuelles['moyenne_annuelle'])) {
     // Pour le 3e Trimestre, utiliser la moyenne annuelle
     $sql_moyenne_annuelle = "SELECT AVG(b.moyenne_generale) as moyenne_annuelle
                             FROM bulletins b

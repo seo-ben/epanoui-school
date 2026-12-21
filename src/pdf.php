@@ -739,11 +739,12 @@ try {
 
     // Ajouter la ligne du résultat annuel seulement si on est au dernier trimestre
     if ($periode_nom == "Trimestre 3" && !empty($moyennes_annuelles)) {
+        $moy_ann_val = (float)($moyennes_annuelles['moyenne_annuelle'] ?? 0);
         $data_additional[] = [
             'Résultat Annuel',
-            number_format($moyennes_annuelles['moyenne_annuelle'] ?? 0, 2),
+            number_format($moy_ann_val, 2),
             $rang_t3 == 1 ? '1er' : ($rang_t3 ? $rang_t3 . 'eme' : ''),
-            '', // Travail vide
+            $moy_ann_val > 0 ? ep_determiner_mention($moy_ann_val) : '',
             number_format($moyennes_annuelles['min_annuel'] ?? 0, 2),
             number_format($moyennes_annuelles['max_annuel'] ?? 0, 2),
             number_format($moyennes_annuelles['moyenne_classe_a'] ?? 0, 2)
@@ -934,11 +935,18 @@ $stmt = $con->prepare($sql_note);
 $stmt->execute([$classe_id, $eleve_id, $periode_id]); // Ajout de $eleve_id dans les paramètres
 $moyenne = $stmt->fetch(PDO::FETCH_ASSOC);
 
-// Vérifier si on a bien récupéré la moyenne
-if ($moyenne && isset($moyenne['moyenne_generale'])) {
+// Moyenne en lettres (annuelle en fin d'année, trimestrielle sinon)
+$moyenne_lettre_val = null;
+if (ep_est_fin_annee($periode_nom) && !empty($moyennes_annuelles['moyenne_annuelle'])) {
+    $moyenne_lettre_val = (float)$moyennes_annuelles['moyenne_annuelle'];
+} elseif ($moyenne && isset($moyenne['moyenne_generale'])) {
+    $moyenne_lettre_val = (float)$moyenne['moyenne_generale'];
+}
+
+if ($moyenne_lettre_val !== null && $moyenne_lettre_val > 0) {
     $pdf->SetXY(73, 242.5);
     $pdf->SetFont('Arial', '', 10);
-    $pdf->Cell(($largeur_page / 4) - 5, 8, ucfirst(ep_latin1(nombreEnLettres(number_format($moyenne['moyenne_generale'], 2)))), 0, 0);
+    $pdf->Cell(($largeur_page / 4) - 5, 8, ucfirst(ep_latin1(nombreEnLettres(number_format($moyenne_lettre_val, 2)))), 0, 0);
 } else {
     // Gérer le cas où il n'y a pas de moyenne
     $pdf->SetXY(73, 242.5);
