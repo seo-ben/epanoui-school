@@ -8,7 +8,7 @@ require 'tFPDF-master/tfpdf.php';
 require_once '../include/bulletin_helper.php';
 
 
-$pdf = new tFPDF();
+$pdf = new EpanouiTFPDF();
 
 $sql = "SELECT id, annee as an FROM annees_scolaires WHERE statut = ?";
 $stmt = $con->prepare($sql);
@@ -955,21 +955,21 @@ $pdf->cell(($largeur_page / 4) - 5, 8, 'DU CONSEIL DES PROFESSEURS ', 0, 0,);
 
 $pdf->SetAutoPageBreak(false);
 $pdf->SetDrawColor(0, 0, 0);
-$pdf->Rect(70, 256, 69, 20, 'D');
+$pdf->RoundedRect(70, 258.5, 69, 18, 2, 'D');
 $appreciation_info = ep_get_bulletin_appreciation($con, (int)$eleve_id, (int)$periode_id, (int)$annee_id, $periode_nom);
 $mention_finale = $appreciation_info['mention'];
 $conseil_final = $appreciation_info['conseil'];
 
-$pdf->SetFont('Arial', '', 11);
-$pdf->SetXY(72, 257);
-$pdf->cell(65, 6, ep_latin1($mention_finale === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_finale), 0, 0, 'C');
-$pdf->SetFont('Arial', '', 8);
-$pdf->SetXY(72, 263);
-$pdf->cell(65, 5, ep_latin1($resultats['prenom'] ?? ''), 0, 0, 'C');
+$pdf->SetFont('Arial', 'B', 11);
+$pdf->SetXY(72, 260);
+$pdf->cell(65, 5, ep_latin1($mention_finale === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_finale), 0, 0, 'C');
+$pdf->SetFont('Arial', '', 9);
+$pdf->SetXY(72, 265.5);
+$pdf->cell(65, 4.5, ep_latin1($resultats['prenom'] ?? ''), 0, 0, 'C');
 if ($conseil_final !== '') {
     $pdf->SetFont('Arial', 'I', 9);
-    $pdf->SetXY(72, 269);
-    $pdf->cell(65, 5, ep_latin1($conseil_final), 0, 0, 'C');
+    $pdf->SetXY(72, 270.5);
+    $pdf->cell(65, 4.5, ep_latin1($conseil_final), 0, 0, 'C');
 }
 $pdf->SetAutoPageBreak(true, 20);
 
