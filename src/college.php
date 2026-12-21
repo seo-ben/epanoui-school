@@ -154,6 +154,7 @@ function convertirUtf8VersLatin1($texteUtf8)
 foreach ($resultat as $resultats) {
     // Ajouter une page
     $pdf->AddPage();
+    $pdf->SetAutoPageBreak(false);
 
     $stmt_levels = $con->prepare($sql_levels);
     $stmt_levels->execute();
