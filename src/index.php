@@ -936,7 +936,7 @@ $pdf->cell(($largeur_page / 4) - 5, 8, 'DU CONSEIL DES PROFESSEURS ', 0, 0,);
 // $pdf->cell(($largeur_page/4)-5,18,'',1,1,);
 
 $pdf->SetDrawColor(0, 0, 0);
-$pdf->RoundedRect(70, 265, ($largeur_page/3)-5, 18, 2, 'D');
+// Doublon supprimé (déjà dessiné à la ligne 766)
 
 // Récupérer la mention et la moyenne du trimestre actuel
 $requet = "SELECT mention, moyenne_generale FROM bulletins WHERE eleve_id = ? AND periode_id = ? AND annee_id = ?";
