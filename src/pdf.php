@@ -792,7 +792,8 @@ try {
         $mention_to_use = $mention_to_use ?? 'Insuffisant';
     }
 
-    // Gestion du passage/redoublement pour le 3e trimestre
+    // Gestion du passage/redoublement pour le 3e trimestre (commenté)
+    /*
     if ($periode_nom == "Trimestre 3" && !empty($moyennes_annuelles)) {
         $moyenne_annuelle = $moyennes_annuelles['moyenne_annuelle'] ?? 0;
         if (strpos($resultats['nom_classe'], '3') === false) {
@@ -811,6 +812,7 @@ try {
             $pdf->SetTextColor(0, 0, 0);
         }
     }
+    */
 } catch (PDOException $e) {
     die("Erreur : " . $e->getMessage());
 }

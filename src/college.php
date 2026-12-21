@@ -836,7 +836,8 @@ foreach ($resultat as $resultats) {
         // Sauvegarder la position Y juste après le tableau récapitulatif (avant d'écrire PASSE EN CLASSE SUPÉRIEURE à Y=270)
         $tableEndY = $pdf->GetY();
 
-        // Gestion du passage/redoublement pour le 3e trimestre
+        // Gestion du passage/redoublement pour le 3e trimestre (commenté)
+        /*
         if ($allniveau['nom'] == "Trimestre 3" && !empty($moyennes_annuelles)) {
             $moyenne_annuelle = (float)($moyennes_annuelles['moyenne_annuelle'] ?? 0);
             if (strpos($resultats['nom_classe'], '3') === false) {
@@ -852,6 +853,7 @@ foreach ($resultat as $resultats) {
                 $pdf->SetTextColor(0, 0, 0);
             }
         }
+        */
     } catch (PDOException $e) {
         die("Erreur : " . $e->getMessage());
     }

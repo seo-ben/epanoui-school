@@ -977,6 +977,7 @@ if ($allniveau['nom'] == "Trimestre 3") {
     $stmt_moyenne_t3->execute([$resultats['eleve_id'], $periode_id, $annee_id]);
     $moyenne_t3 = $stmt_moyenne_t3->fetchColumn();
     $moyenne_annuelle = $moyennes_annuelles['moyenne_annuelle'] ?? 0; // Valeur par défaut si non définie
+    /*
     if (strpos($resultats['nom_classe'], '2nd') !== false) {
         if ($moyenne_annuelle > 9) {
             // Ajouter le texte en rouge pour indiquer le passage en classe supérieure
@@ -998,6 +999,7 @@ if ($allniveau['nom'] == "Trimestre 3") {
             $pdf->SetTextColor(0, 0, 0); // Remettre la couleur en noir
         }
     }
+    */
 }
 function moisEnFrancais($date)
 {

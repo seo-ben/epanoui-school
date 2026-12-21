@@ -970,6 +970,7 @@ $pdf->cell(($largeur_page / 4) - 5, 8, 'DU CONSEIL DES PROFESSEURS ', 0, 0,);
         // Vérifier si la moyenne annuelle existe
         $moyenne_annuelle = !empty($moyennes_annuelles['moyenne_annuelle']) ? $moyennes_annuelles['moyenne_annuelle'] : 0;
 
+        /*
         if (strpos($resultat['nom_classe'], '2nd') !== false) {
             if ($moyenne_annuelle > 9) {
                 // Ajouter le texte en rouge pour indiquer le passage en classe supérieure
@@ -991,6 +992,7 @@ $pdf->cell(($largeur_page / 4) - 5, 8, 'DU CONSEIL DES PROFESSEURS ', 0, 0,);
                 $pdf->SetTextColor(0, 0, 0); // Remettre la couleur en noir
             }
         }
+        */
     }
 }
 // Output the PDF with all students
