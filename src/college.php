@@ -832,18 +832,18 @@ foreach ($resultat as $resultats) {
     }
     */
 
+        // Sauvegarder la position Y juste après le tableau récapitulatif (avant d'écrire PASSE EN CLASSE SUPÉRIEURE à Y=270)
+        $tableEndY = $pdf->GetY();
+
         // Gestion du passage/redoublement pour le 3e trimestre
         if ($allniveau['nom'] == "Trimestre 3" && !empty($moyennes_annuelles)) {
-            $moyenne_annuelle = $moyennes_annuelles['moyenne_annuelle'] ?? 0;
+            $moyenne_annuelle = (float)($moyennes_annuelles['moyenne_annuelle'] ?? 0);
             if (strpos($resultats['nom_classe'], '3') === false) {
                 $pdf->SetFont('Arial', 'B', 11);
                 $pdf->SetTextColor(255, 0, 0);
-                if ($moyenne_annuelle > 9) {
+                if ($moyenne_annuelle >= 10) {
                     $pdf->SetXY(12, 270);
                     $pdf->Cell(60, 0, ep_latin1('PASSE EN CLASSE SUPÉRIEURE'), 0, 0, 'C');
-                } elseif ($moyenne_annuelle < 9) {
-                    $pdf->SetXY(12, 270);
-                    $pdf->Cell(60, 0, ep_latin1(''), 0, 0, 'C');
                 } else {
                     $pdf->SetXY(15, 270);
                     $pdf->Cell(60, 0, ep_latin1('REDOUBLE LA CLASSE'), 0, 0, 'C');
@@ -855,8 +855,9 @@ foreach ($resultat as $resultats) {
         die("Erreur : " . $e->getMessage());
     }
 
-    $nextY = $pdf->GetY() + 7;
+    $nextY = ($tableEndY ?? $pdf->GetY()) + 5;
     if ($nextY < 218) $nextY = 218;
+    if ($nextY > 219) $nextY = 219;
 
     $pdf->SetY($nextY);
     $pdf->cell(($largeur_page / 4) - 5, 17, '', 1, 0,);
@@ -1001,20 +1002,20 @@ foreach ($resultat as $resultats) {
     // $pdf->cell(($largeur_page/4)-5,18,'',1,1,);
 
     $pdf->SetDrawColor(0, 0, 0);
-    $pdf->RoundedRect(70, $sigY + 20, 69, 17, 2, 'D');
+    $pdf->RoundedRect(70, $sigY + 21, 69, 17, 2, 'D');
     $appreciation_info = ep_get_bulletin_appreciation($con, (int)$resultats['eleve_id'], (int)$periode_id, (int)$annee_id, $allniveau['nom'] ?? '');
     $mention_finale = $appreciation_info['mention'];
     $conseil_final = $appreciation_info['conseil'];
 
     $pdf->SetFont('Arial', 'B', 11);
-    $pdf->SetXY(72, $sigY + 21);
+    $pdf->SetXY(72, $sigY + 22);
     $pdf->cell(65, 5, ep_latin1($mention_finale === 'Non disponible' ? 'Non disponible' : 'Travail ' . $mention_finale), 0, 0, 'C');
     $pdf->SetFont('Arial', '', 9);
-    $pdf->SetXY(72, $sigY + 26.5);
+    $pdf->SetXY(72, $sigY + 27.5);
     $pdf->cell(65, 4.5, ep_latin1($resultats['prenom'] ?? ''), 0, 0, 'C');
     if ($conseil_final !== '') {
         $pdf->SetFont('Arial', 'I', 9);
-        $pdf->SetXY(72, $sigY + 31.5);
+        $pdf->SetXY(72, $sigY + 32.5);
         $pdf->cell(65, 4.5, ep_latin1($conseil_final), 0, 0, 'C');
     }
     $pdf->SetFont('Arial', '', 10);
