@@ -1,5 +1,7 @@
 <?php
 session_start();
+ini_set('display_errors', 0);
+error_reporting(E_ALL & ~E_DEPRECATED);
 require_once '../config/config.php';
 require '../vendor/autoload.php';
 require 'tFPDF-master/tfpdf.php';
